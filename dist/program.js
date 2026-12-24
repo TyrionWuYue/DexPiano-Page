@@ -20,11 +20,10 @@ window.rlSessions = [
     duration: 30,
     start: 24,
     study: {
-      title: 'Two strikes, one key',
-      text: 'At 25 seconds, the score calls for two quick F3s. The robot initially holds F3 through both notes and strikes F♯3 by mistake. Compare rounds 00, 05 and 30 to see how the finger learns to release the key.',
+      text: 'In round 00, the robot holds F3 across two notes in Minute Waltz. By round 30, it releases the key for 65 ms before striking it again.',
       video: 'assets/waltz-rl/two-strikes.mp4',
       poster: 'assets/waltz-rl/film.jpg',
-      caption: 'The piano registers a 20 ms gap between F3 strikes in round 5 and a 65 ms gap in round 30. The close-ups show the same passage at 0.1× with freeze frames. The original audio plays at normal speed.',
+      caption: 'At 0:25 in round 00, the robot also hits F♯3 by mistake. By round 05, the piano registers a 20 ms gap between the two F3 strikes. The close-ups show the same passage at 0.1× with freeze frames. The original audio plays at normal speed.',
       chapters: [
         {label: 'Play from start', at: 0},
         {label: 'First strike', at: 5.3},

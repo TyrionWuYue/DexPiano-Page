@@ -47,8 +47,8 @@ jobs:
           assert(segments.every(row => row.length === rounds.length));
           assert(rounds.every(r => Number.isFinite(r.f1)));
           JS
-      - name: Refresh the stylesheet URL on each deployment
-        run: sed -i "s|styles[.]css|styles.css?rev=${GITHUB_SHA}|" dist/index.html
+      - name: Refresh stylesheet and script URLs on each deployment
+        run: sed -E -i "s/([.](css|js))\"/\1?rev=${GITHUB_SHA}\"/g" dist/index.html
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:

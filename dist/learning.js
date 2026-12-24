@@ -239,11 +239,9 @@
       film.load();
       return;
     }
-    $('case-piece').textContent = 'Case study · ' + piece;
-    $('case-title').textContent = study.title;
     $('case-copy').textContent = study.text;
     $('case-caption').textContent = study.caption;
-    film.setAttribute('aria-label', piece + ' · ' + study.title);
+    film.setAttribute('aria-label', piece + ' · ' + $('case-title').textContent);
     if (study.poster) film.poster = study.poster;
     film.src = study.video;
     const chapters = study.chapters || [];
