@@ -28,6 +28,8 @@
     <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
     <symbol id="diagram" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></symbol>
     <symbol id="graph" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8"/></symbol>
+    <symbol id="paper-icon" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6"/></symbol>
+    <symbol id="code-icon" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
     <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-4v12l-7-4"/></symbol>
   </svg>
   <a href="#learning" class="skip">Skip to real-world RL</a>
@@ -37,9 +39,8 @@
         <a class="brand" href="#performance"><img src="assets/favicon.svg" alt="">DexPiano</a>
         <nav aria-label="Project">
           <a href="#abstract">Abstract</a>
-          <a href="#learning">Real-world RL</a>
-          <a href="#rounds">Rounds</a>
-          <a href="#gallery">Gallery</a>
+          <a href="#gallery"><span>Zero-shot </span>Gallery</a>
+          <a href="#learning">Real-World RL</a>
         </nav>
       </header>
       <div class="stage">
@@ -70,8 +71,12 @@
           </div>
           <div class="actions">
             <button id="watch" class="pill"><svg><use href="#play"/></svg>Full video</button>
-            <a href="#learning"><svg><use href="#graph"/></svg>Real-world RL</a>
+            <a href="#learning"><svg><use href="#graph"/></svg>Real-World RL</a>
             <a href="#abstract"><svg><use href="#diagram"/></svg>Abstract</a>
+          </div>
+          <div class="resources" role="group" aria-label="Research resources">
+            <button type="button" disabled><svg aria-hidden="true"><use href="#paper-icon"/></svg>Paper <small>Coming soon</small></button>
+            <button type="button" disabled><svg aria-hidden="true"><use href="#code-icon"/></svg>Code <small>Coming soon</small></button>
           </div>
         </div>
         <button class="angle" id="angle" aria-label="Switch to front view" title="Switch to front view">
@@ -109,6 +114,31 @@
         <figcaption><strong>Closed-loop execution and adaptation.</strong> DexPiano runs the policy on hardware, adjusting each command from live MIDI and joint feedback. Between trials, the same differentiable world model learns from the recorded motion and guides the next policy update.</figcaption>
       </figure>
     </div>
+
+    <section id="performances" aria-labelledby="repertoire-title">
+      <div class="wrap section-head" id="gallery">
+        <h2 id="repertoire-title"><span>Zero-shot</span> performances</h2>
+        <div class="browse">
+          <span id="position"></span>
+          <button class="circle prev" aria-label="Previous clip"><svg><use href="#arrow"/></svg></button>
+          <button class="circle next" aria-label="Next clip"><svg><use href="#arrow"/></svg></button>
+        </div>
+        <p id="gallery-description">Every clip uses the same simulation-trained policy, with no piece-specific fine-tuning on hardware.</p>
+      </div>
+      <div class="reel" aria-roledescription="carousel" role="group" aria-labelledby="repertoire-title" aria-describedby="gallery-description">
+        <button class="side prev" aria-label="Previous clip"><img alt=""></button>
+        <video id="clip" playsinline controls muted preload="none"></video>
+        <button class="side next" aria-label="Next clip"><img alt=""></button>
+      </div>
+      <div class="gallery-meta wrap">
+        <div class="caption" aria-live="polite" aria-atomic="true">
+          <h3 id="piece"></h3>
+          <p id="credit"></p>
+        </div>
+        <button type="button" id="continuous" role="switch" aria-checked="true">Autoplay next</button>
+      </div>
+      <div class="playlist wrap" aria-label="Choose a clip" role="group"></div>
+    </section>
 
     <section id="learning" aria-labelledby="rl-title">
       <div class="wrap">
@@ -206,33 +236,6 @@
           </section>
         </div>
       </div>
-    </section>
-
-    <section id="performances" aria-labelledby="repertoire-title">
-      <div class="wrap section-head" id="gallery">
-        <div>
-          <p class="kicker">Closed-loop control on hardware</p>
-          <h2 id="repertoire-title">Performance gallery</h2>
-        </div>
-        <div class="browse">
-          <span id="position"></span>
-          <button class="circle prev" aria-label="Previous clip"><svg><use href="#arrow"/></svg></button>
-          <button class="circle next" aria-label="Next clip"><svg><use href="#arrow"/></svg></button>
-        </div>
-      </div>
-      <div class="reel" aria-roledescription="carousel" role="group" aria-label="Performance excerpts">
-        <button class="side prev" aria-label="Previous clip"><img alt=""></button>
-        <video id="clip" playsinline controls muted preload="none"></video>
-        <button class="side next" aria-label="Next clip"><img alt=""></button>
-      </div>
-      <div class="gallery-meta wrap">
-        <div class="caption" aria-live="polite" aria-atomic="true">
-          <h3 id="piece"></h3>
-          <p id="credit"></p>
-        </div>
-        <button type="button" id="continuous" role="switch" aria-checked="true">Autoplay next</button>
-      </div>
-      <div class="playlist wrap" aria-label="Choose a clip" role="group"></div>
     </section>
   </main>
   <footer class="wrap">

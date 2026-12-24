@@ -41,8 +41,8 @@ h2 { font-size: clamp(35px, 3.3vw, 54px); font-weight: 600; letter-spacing: -.04
 .pill:hover { color: var(--bg); background: white }
 .circle { width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; border: 1px solid #ffffff55 }
 .circle:hover { border-color: var(--blue); background: #ffffff12 }
-header, footer, nav, .brand, .actions, .actions a, .transport, .browse, .section-head { display: flex; align-items: center }
-header, footer, .section-head { justify-content: space-between }
+header, footer, nav, .brand, .actions, .actions a, .transport, .browse { display: flex; align-items: center }
+header, footer { justify-content: space-between }
 header { position: absolute; inset: 0 0 auto; margin: auto; height: clamp(80px, 7vw, 122px); z-index: 2 }
 .brand { font-size: 23px; font-weight: 650; letter-spacing: -.055em; gap: 10px }
 .brand img { width: 32px }
@@ -81,6 +81,13 @@ sup { font-size: .63em; vertical-align: super; color: var(--blue); line-height: 
 .actions :is(a,button) { min-height: 46px }
 .actions a:hover { background: #ffffff24 }
 .actions a svg { width: 18px }
+.resources { display: flex; gap: 12px; margin-top: 12px }
+.resources button {
+  opacity: 1; color: #d5dae0; font-weight: 500; font-size: 14px; gap: 7px;
+  border-radius: 24px; border: 1px solid #ffffff30; padding: 8px 14px; background: #08090b88;
+}
+.resources svg { width: 17px; height: 17px }
+.resources small { color: #a8b7c6; font-size: 12px; font-weight: 400 }
 
 .angle {
   position: absolute; right: calc((100% - var(--page))/2); bottom: 7%;
@@ -110,7 +117,12 @@ dialog::backdrop { background: #030507f7 }
 #close { position: fixed; top: 16px; right: 16px; background: #121418bb; z-index: 1 }
 #screen video { width: min(100vw, 93dvh); aspect-ratio: 1; display: block }
 #performances { overflow: hidden; padding-bottom: var(--gap) }
-.section-head { padding-top: calc(var(--gap)*.75); margin-bottom: 30px; align-items: flex-end }
+.section-head {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 24px;
+  padding-top: calc(var(--gap)*.75); margin-bottom: 30px;
+}
+#repertoire-title span { color: var(--blue); white-space: nowrap }
+#gallery-description { grid-column: 1 / -1; text-wrap: balance; color: #c8cdd5; font-size: clamp(16px,1.22vw,19px); line-height: 1.55 }
 .browse { gap: 10px }
 #position { font-size: 15px; color: var(--muted); margin-right: 12px; word-spacing: 5px }
 .prev svg { transform: rotate(180deg) }
@@ -162,7 +174,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 }
 
 @media (max-width: 1150px) {
-  .stage { height: 565px }
+  .stage { height: 600px }
   .camera { width: 91%; right: -7% }
   .actions { gap: 10px }
   #volume.prompt span { display: inline }
@@ -179,7 +191,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 }
 @media (max-width: 900px) {
   :root { --pad: 5vw }
-  .stage { height: 540px }
+  .stage { height: 596px }
   .playlist button { flex-basis: calc((100% - 32px)/3) }
   h1 { font-size: 70px }
   h1 small { font-size: 22px; max-width: 46vw }
@@ -210,8 +222,11 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .affiliations { margin-top: 10px; row-gap: 1px }
   .actions :is(a,button) { min-height: 40px; padding: 0 12px; gap: 6px }
   .kicker { max-width: 215px }
-  nav a[href="#abstract"], nav a[href="#rounds"] { display: none }
+  nav a[href="#abstract"] { display: none }
   .actions { justify-content: center; gap: 9px }
+  .resources { gap: 7px; margin-top: 9px }
+  .resources button { padding: 7px 10px; font-size: 13px; gap: 5px }
+  .resources small { font-size: 11px }
   .angle { bottom: auto; top: 65px; right: var(--pad); padding: 8px 11px; background: #0b0d11b8; font-size: 12px; gap: 7px }
   .transport { display: grid; grid-template-columns: auto 1fr auto auto; gap: 9px 14px; padding: 18px 0 12px }
   .track strong { font-size: 17px }
@@ -224,7 +239,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .kicker { font-size: 11px; letter-spacing: .13em; margin-bottom: 14px }
   h2 { font-size: clamp(30px, 7.6vw, 40px) }
   figcaption { font-size: 15px; margin-top: 14px }
-  .section-head { margin-bottom: 25px }
+  .section-head { gap: 12px; margin-bottom: 22px }
   .browse { gap: 6px }
   .circle { width: 40px; height: 40px }
   .reel { --width: 89vw; gap: 10px }
@@ -237,8 +252,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .playlist strong { font-size: 14px }
   .playlist span, #continuous { font-size: 12px }
   #continuous { flex-direction: column-reverse; gap: 4px }
-  #repertoire-title { max-width: 12em }
-  .section-head { gap: 12px }
+  #gallery-description { font-size: 15px }
   #position { display: none }
   .results { margin-top: 32px }
   .results > div { font-size: 18px; margin-top: 5px }
@@ -255,7 +269,12 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .transport { column-gap: 9px }
 }
 
-@media (max-width: 360px) { .actions :is(a,button) { padding: 0 7px; font-size: 12px } #watch svg { display: none } }
+@media (max-width: 360px) {
+  nav a[href="#gallery"] span, #watch svg { display: none }
+  .actions :is(a,button) { padding: 0 7px; font-size: 12px }
+  .resources button { padding-inline: 6px; font-size: 12px }
+  .resources svg { width: 14px }
+}
 
 .research, #learning {
   background: #fff; color: #101722; --border: #d7dce2; --muted: #54606e;
