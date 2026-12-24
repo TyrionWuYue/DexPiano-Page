@@ -30,6 +30,8 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Exclude the local hardware metrics script from the public page
         run: sed -i '/src="rounds[.]js"/d' dist/index.html
+      - name: Refresh the stylesheet URL on each deployment
+        run: sed -i "s|styles[.]css|styles.css?rev=${GITHUB_SHA}|" dist/index.html
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:
