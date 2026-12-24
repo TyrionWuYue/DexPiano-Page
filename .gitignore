@@ -5,3 +5,6 @@ __pycache__/
 # Local video generation and provenance; not part of the published website.
 /tools/
 /media/
+
+# Local-only hardware metrics from the archived trials.
+/dist/rounds.js

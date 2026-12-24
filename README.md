@@ -1,50 +1,36 @@
 # DexPiano Project Page
 
-独立的学术项目展示网站。纯 HTML / CSS / JavaScript，不依赖 DexPiano 训练代码或 Python 环境，不需要 npm 安装或构建。
+静态学术项目页，部署目录为 `dist/`，无构建步骤。所有视频、字体和图表数据随页面存放。入口是 `dist/index.html`。
 
 ## 本地预览
 
-在本目录运行：
+在仓库根目录运行 `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist`，然后访问 http://127.0.0.1:8080/ 。测试长视频随机跳转时建议使用支持 HTTP Range 的静态服务器。也可直接打开本地 HTML。
 
-```bash
-python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+## 内容维护
+
+- 主片 `dist/assets/minute-waltz.mp4` 保留 1080 × 1080 上下双机位和原音轨。首屏通过 CSS 选取机位，优先尝试有声播放，浏览器不允许时静音播放并提示点击开声。各播放器互斥发声。Full video 从头播放完整画面，展开按钮保留时间。更换主片时需检查画幅、封面及 `waveform.js` 中按时长均分的 480 个 RMS 采样点。
+- 画廊入口为 `#gallery`。曲库由 `dist/program.js` 的 `window.repertoire` 决定。当前条目为同一场演奏的三个连续 30 秒片段。后续用下列对象组成的新数组替换示例列表即可，每个文件播放到结束后自动切歌。视频与封面放在 `dist/assets/repertoire/`，路径相对 `dist/index.html`。可省略 label。缩略图按顺序生成，支持横向滚动和方向键切换。Autoplay next 控制是否循环连播。只为当前曲目加载视频，不限制曲目数量。
+- 摘要下方的 teaser 来自论文草稿图 1。主片与实拍 RL 演示来自不同录像。
+- `#learning` 是真机 model-based RL 的入口。选曲器统一控制逐轮回放、实测图表和可选的个案短片。普通演奏画廊和真机 RL 的曲目清单相互独立。
+- 录入新曲时，在 `dist/program.js` 的 `window.rlSessions` 数组添加一项。piece、composer 为显示名，videos 从 R00 起按轮次给出路径，poster 为封面，duration 和 passageSeconds 单位为秒，start 为首次选中位置（默认 0）。metrics 只引用该场对应数据，脚本在 program.js 前加载。没有数据或个案时省略 metrics 或 study，页面会隐藏对应区域。切换时停止旧回放并重置 A/B、时间位置和轮次。
+- `#case-study` 的 18 秒实拍短片采用同一场 Minute Waltz 的 R00、R05 和 R30。开头和结尾保留相机同期声，三联画面按 0.1 倍速播放，关键处定格，慢镜段静音。没有合成中间动作。短片和轮次录像均使用手部和琴键区域裁切。
+- `#rounds` 是一场真机训练的完整记录。R00 为基线，R01 至 R30 对应更新后的演奏。每轮取前 30 秒，使用摄像机音频与实测 MIDI 起音核对。交互区按选中时间窗对比首轮或前一轮，Follow passage 从基线起依次播放同一段。两秒一行的热力图始终相对 R00，变化以百分点计。论文的三场平均与此处的单场结果分开报告。
+- `dist/program.js` 的每个会话中 videos 数组顺序必须对应真实轮次。更换时核实录像、曲目、时长、评分来源和时钟，勿混合不同场次。仅本地使用的聚合指标文件 `dist/rounds.js` 不进入 Git。发布前需从可公开的原始实测记录重新生成并核准公开指标文件。若无指标，页面仍可播放短片和逐轮录像，图表自动隐藏。
+- `window.roundData.rounds` 中每轮的 f1、precision、cov（召回率）使用百分数，tp、fp、fn 为键帧计数。segments 依次按两秒时段、轮次排列，每格为 [TP, FP, FN]。全程指标使用原始计数计算。
+- `dist/fonts/` 内含 DM Sans 和 OFL 许可。站点统计仅在正式域名加载。
+
+```js
+window.repertoire = [
+  {
+    title: 'Minute Waltz',
+    credit: 'Frédéric Chopin · Op. 64 No. 1',
+    label: '0:00 – 0:30',
+    video: 'assets/repertoire/passage-1.mp4',
+    poster: 'assets/repertoire/passage-1.jpg',
+  },
+];
 ```
 
-浏览器打开 http://127.0.0.1:8080 。按 Ctrl+C 关闭。
+## 发布
 
-也可以直接打开 `dist/index.html` 浏览静态页面。
-
-## 文件
-
-- `dist/index.html`：页面文案、方法图、资源与媒体区域。
-- `dist/styles.css`：桌面、手机与 reduced-motion 样式。
-- `dist/app.js`：交互琴键、16 秒原创合成旋律、演示视图切换。
-- `dist/assets/favicon.svg`：原创钢琴图标。
-
-## 待补材料
-
-- 确认正式副标题、作者全名、单位与主页。作者顺序已按维护者提供的列表填写。
-- 论文 / arXiv / 数据集链接，目前显示 Coming soon。
-- Teaser、真实机器人录像、仿真回放、人类演示及封面。
-- 真实结果、评估协议、引用信息。当前没有虚构数据或论文引用。
-
-钢琴和机器人手是原创 SVG / CSS 示意图，非硬件照片、非真实机器人录像；音符为演示旋律，不来自训练资产。页面默认静音，只在点击 Sound off 后启用合成声音。引用工程 README 中的流程与硬件名称，不代表已经完成硬件验收。
-
-添加视频时将文件置于 `dist/assets/`，以 `<video controls playsinline preload="metadata" poster="…">` 替换对应占位区，并更新视图切换逻辑。资源使用相对路径，适合 GitHub Pages 的仓库子路径。
-
-## 后续发布
-
-独立仓库：https://github.com/TyrionWuYue/DexPiano-Page
-
-GitHub Pages 默认地址：https://tyrionwuyue.github.io/DexPiano-Page/
-
-`.github/workflows/pages.yml` 将 `dist/` 部署到 GitHub Pages。推送 `main` 上的网站或 workflow 改动时自动更新，也可在 Actions 页面手动触发。实际访问地址以 Pages 部署输出为准（个人主页的域名配置可能影响项目页地址）。
-
-发布前本地预览并检查文案、链接和媒体；确认不包含私有训练数据、凭据或未授权发布的素材。仓库只维护网站，不同步或修改训练代码。
-
-## 设计参考
-
-- https://eigendexplore.github.io/ — 简洁标题、圆角资源入口、交互式研究展示。
-- https://zhanyisun.github.io/dice.rl.2026/ — 学术项目页层次、方法与实验展示结构。
-
-页面布局与图形为新建实现，未复制参考网站的源码、品牌图标或研究素材。
+仓库 https://github.com/TyrionWuYue/DexPiano-Page 的 main 分支推送网站或工作流改动会触发 GitHub Pages。发布前确认作者顺序、论文公开状态和所有素材。线上地址为 https://tyrionwuyue.github.io/DexPiano-Page/ 。

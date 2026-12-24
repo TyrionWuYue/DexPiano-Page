@@ -1,148 +1,264 @@
 'use strict';
-const keyboard = document.querySelector('#keyboard');
-const whiteNotes = [0, 2, 4, 5, 7, 9, 11];
-const keys = new Map();
-for (let octave = 0; octave < 4; octave++) {
-  whiteNotes.forEach((note, index) => {
-    const midi = 48 + octave * 12 + note;
-    const key = document.createElement('button');
-    key.className = 'piano-key';
-    key.type = 'button';
-    key.setAttribute('aria-label', `Play ${['C','D','E','F','G','A','B'][index]}${octave + 3}`);
-    key.addEventListener('click', () => playKey(midi));
-    keyboard.append(key);
-    keys.set(midi, key);
-    if ([0, 2, 5, 7, 9].includes(note)) {
-      const black = document.createElement('button');
-      black.className = 'piano-key black';
-      black.type = 'button';
-      black.style.left = `${((octave * 7 + index + 1) / 28) * 100 - 1.05}%`;
-      black.setAttribute('aria-label', `Play ${['C','D','E','F','G','A','B'][index]} sharp ${octave + 3}`);
-      black.addEventListener('click', () => playKey(midi + 1));
-      keyboard.append(black);
-      keys.set(midi + 1, black);
+
+(() => {
+  const $ = id => document.getElementById(id);
+  const feature = $('feature');
+  const clip = $('clip');
+  const theater = $('theater');
+  const camera = document.querySelector('.camera');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+  const play = video => video.play().catch(() => { /* Native or custom play remains available. */ });
+
+  // Only one performance should be audible or decoding while the user scrolls.
+  const videos = [...document.querySelectorAll('video')];
+  const pausedByUser = new Set();
+  const visible = new Map();
+  let attemptSound = true;
+  let blockedSound = false;
+  const audible = v => !v.muted && v.volume > 0;
+
+  function claimSound(source) {
+    if (!audible(source)) return;
+    attemptSound = false;
+    blockedSound = false;
+    for (const other of videos) {
+      if (other !== source) other.muted = true;
     }
-  });
-}
-const roll = document.querySelector('#roll');
-for (let i = 0; i < 15; i++) {
-  const note = document.createElement('span');
-  note.className = `note ${i > 7 ? 'coral' : ''}`;
-  note.style.left = `${23 + (i * 19 % 59)}%`;
-  note.style.top = `${(i * 53 % 220) - 30}px`;
-  note.style.height = `${18 + (i * 7 % 35)}px`;
-  roll.append(note);
-}
-let audioContext;
-let soundOn = false;
-const activeVoices = new Set();
-async function enableAudio() {
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!Audio) return false;
-  try {
-    audioContext ||= new Audio();
-    await audioContext.resume();
-    return true;
-  } catch { return false; }
-}
-function tone(midi) {
-  if (!soundOn || !audioContext) return;
-  const oscillator = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  oscillator.type = 'triangle';
-  oscillator.frequency.value = 440 * Math.pow(2, (midi - 69) / 12);
-  oscillator.connect(gain); gain.connect(audioContext.destination);
-  const now = audioContext.currentTime;
-  gain.gain.setValueAtTime(0, now);
-  gain.gain.linearRampToValueAtTime(0.075, now + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
-  oscillator.start(now); oscillator.stop(now + 0.7);
-  activeVoices.add(oscillator);
-  oscillator.onended = () => activeVoices.delete(oscillator);
-}
-const noteTimers = new Map();
-function playKey(midi) {
-  const key = keys.get(midi);
-  if (!key) return;
-  clearTimeout(noteTimers.get(midi));
-  key.classList.add('active');
-  key.classList.toggle('right', midi >= 65);
-  tone(midi);
-  noteTimers.set(midi, setTimeout(() => key.classList.remove('active', 'right'), 280));
-}
-const melody = [67,71,74,71,69,72,76,72,67,71,74,79,76,74,71,69,65,69,72,76,74,72,69,67,64,67,71,74,72,71,67,72];
-const bass = [48,55,52,55,53,60,57,60];
-let playing = false;
-let elapsed = 0;
-let previous = 0;
-let lastStep = -1;
-let frame;
-const playButton = document.querySelector('#play');
-function renderTransport() {
-  document.querySelector('#progress').style.width = `${elapsed / 16000 * 100}%`;
-  document.querySelector('#time').textContent = `0:${String(Math.floor(elapsed / 1000)).padStart(2, '0')} / 0:16`;
-  playButton.setAttribute('aria-pressed', String(playing));
-  document.querySelector('#play-label').textContent = playing ? 'Pause illustration' : elapsed >= 16000 ? 'Replay illustration' : 'Play illustration';
-  document.querySelector('#play-icon').textContent = playing ? 'Ⅱ' : '▶';
-}
-function tick(now) {
-  if (!playing) return;
-  elapsed = Math.min(16000, elapsed + now - previous);
-  previous = now;
-  const step = Math.floor(elapsed / 500);
-  if (step !== lastStep && step < 32) {
-    playKey(melody[step]);
-    if (step % 2 === 0) playKey(bass[Math.floor(step / 4)]);
-    lastStep = step;
+    updateControls();
   }
-  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    roll.style.transform = `translateY(${(elapsed / 35) % 44}px)`;
+
+  async function startFeature() {
+    attemptSound = false;
+    try {
+      await feature.play();
+    } catch (error) {
+      if (error.name !== 'NotAllowedError' || theater.open || feature.muted) return;
+      blockedSound = true;
+      feature.muted = true;
+      updateControls();
+      if (visible.get(feature) >= 0.55) play(feature);
+    }
   }
-  if (elapsed >= 16000) { playing = false; roll.style.transform = ''; }
-  renderTransport();
-  if (playing) frame = requestAnimationFrame(tick);
-}
-function pause() {
-  playing = false;
-  cancelAnimationFrame(frame);
-  renderTransport();
-}
-playButton.addEventListener('click', () => {
-  if (playing) { pause(); return; }
-  if (elapsed >= 16000) { elapsed = 0; lastStep = -1; }
-  playing = true;
-  previous = performance.now();
-  renderTransport();
-  frame = requestAnimationFrame(tick);
-});
-document.querySelector('#sound').addEventListener('click', async (event) => {
-  const button = event.currentTarget;
-  soundOn = !soundOn && await enableAudio();
-  if (!soundOn) for (const voice of activeVoices) voice.stop();
-  button.setAttribute('aria-pressed', String(soundOn));
-  button.textContent = soundOn ? 'Sound on' : 'Sound off';
-});
-document.addEventListener('visibilitychange', () => { if (document.hidden && playing) pause(); });
-const views = {
-  simulation: ['Simulation replay', 'Full performance videos will be added here.', 'Learning in a virtual piano environment', 'Motion priors · Bimanual coordination · Key events'],
-  hardware: ['Real robot performance', 'UR5e + Sharpa performance footage will be added here.', 'From simulation to the physical keyboard', 'Two UR5e arms · Sharpa hands · Real MIDI'],
-  human: ['Human demonstration', 'Aligned demonstration footage will be added here.', 'The human motion behind the prior', 'Piano video · Musical timing · Hand motion'],
-};
-const tabs = [...document.querySelectorAll('[role="tab"]')];
-function selectTab(tab) {
-  tabs.forEach(item => { item.setAttribute('aria-selected', String(item === tab)); item.tabIndex = item === tab ? 0 : -1; });
-  ['media-title','media-description','caption-title','caption-detail'].forEach((id, i) => { document.getElementById(id).textContent = views[tab.dataset.view][i]; });
-  document.querySelector('#performance-panel').setAttribute('aria-labelledby', tab.id);
-}
-tabs.forEach((tab, i) => {
-  tab.addEventListener('click', () => selectTab(tab));
-  tab.addEventListener('keydown', event => {
-    let index;
-    if (event.key === 'ArrowRight') index = (i + 1) % tabs.length;
-    if (event.key === 'ArrowLeft') index = (i + tabs.length - 1) % tabs.length;
-    if (event.key === 'Home') index = 0;
-    if (event.key === 'End') index = tabs.length - 1;
-    if (index === undefined) return;
-    event.preventDefault(); selectTab(tabs[index]); tabs[index].focus();
+  const auto = new IntersectionObserver(entries => {
+    if (theater.open) return;
+    for (const entry of entries) {
+      const target = entry.target === camera ? feature : entry.target;
+      visible.set(target, entry.intersectionRatio);
+      if (entry.intersectionRatio === 0) target.pause();
+    }
+    if (!motion.matches || videos.some(v => !v.paused)) return;
+    for (const [video, ratio] of visible) {
+      if (ratio < 0.55 || video.ended || pausedByUser.has(video)) continue;
+      if (video === feature && attemptSound) {
+        startFeature();
+        break;
+      }
+      if (video.muted) {
+        play(video);
+        break;
+      }
+    }
+  }, {threshold: [0, 0.55]});
+
+  for (const video of videos) {
+    video.addEventListener('volumechange', () => claimSound(video));
+    video.addEventListener('play', () => {
+      claimSound(video);
+      pausedByUser.delete(video);
+      videos.filter(v => v !== video).forEach(v => v.pause());
+    });
+    video.addEventListener('pause', () => {
+      const bounds = (video === feature && !theater.open ? camera : video).getBoundingClientRect();
+      if (!video.ended && bounds.top < innerHeight && bounds.bottom > 0) pausedByUser.add(video);
+    });
+  }
+
+  function toggle() {
+    if (feature.paused) play(feature);
+    else feature.pause();
+  }
+  function updateControls() {
+    const playing = !feature.paused;
+    $('toggle').querySelector('use').setAttribute('href', playing ? '#pause' : '#play');
+    $('toggle').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    const sound = audible(feature);
+    const volume = $('volume');
+    volume.querySelector('use').setAttribute('href', sound ? '#sound' : '#silent');
+    volume.querySelector('span').textContent = sound ? 'Sound on' : blockedSound ? 'Tap for sound' : 'Sound off';
+    volume.classList.toggle('prompt', blockedSound && !sound);
+    volume.title = sound ? 'Mute' : 'Turn sound on';
+    volume.setAttribute('aria-label', volume.title);
+  }
+
+  const wave = $('wave');
+  const seek = $('seek');
+  const ctx = wave.getContext('2d');
+  function draw() {
+    const duration = feature.duration || Number(seek.max);
+    const now = feature.currentTime;
+    seek.max = duration;
+    seek.value = now;
+    seek.setAttribute('aria-valuetext', clock(now) + ' of ' + clock(duration));
+    $('elapsed').textContent = clock(now);
+    $('duration').textContent = clock(duration);
+    const width = wave.clientWidth;
+    const height = wave.clientHeight;
+    const ratio = devicePixelRatio;
+    wave.width = width * ratio;
+    wave.height = height * ratio;
+    ctx.scale(ratio, ratio);
+    const boundary = width * now / duration;
+    const data = window.waveform;
+    for (let x = 0; x < width; x += 3) {
+      const level = Math.max(2, height * data[Math.floor(x / width * data.length)] / 100);
+      ctx.fillStyle = x <= boundary ? '#b0d9ff' : '#626770';
+      ctx.fillRect(x, (height - level) / 2, 1.6, level);
+    }
+    ctx.fillStyle = '#dcefff';
+    ctx.fillRect(boundary, 0, 2, height);
+  }
+  new ResizeObserver(draw).observe(wave);
+  seek.oninput = () => { feature.currentTime = Number(seek.value); draw(); };
+  feature.ontimeupdate = feature.onloadedmetadata = draw;
+  feature.onplay = feature.onpause = feature.onvolumechange = updateControls;
+  $('toggle').onclick = toggle;
+  $('volume').onclick = () => {
+    feature.muted = audible(feature);
+    if (!feature.muted) {
+      if (!feature.volume) feature.volume = 1;
+      play(feature);
+    }
+  };
+  $('angle').onclick = () => {
+    const front = camera.classList.toggle('front');
+    $('angle').title = front ? 'Switch to close-up' : 'Switch to front view';
+    $('angle').querySelector('span').textContent = $('angle').title;
+    $('angle').setAttribute('aria-label', $('angle').title);
+  };
+
+  // Use the same element in the dialog to preserve the buffered film.
+  function expand(restart) {
+    $('screen').append(feature);
+    theater.showModal();
+    feature.controls = true;
+    feature.loop = false;
+    if (restart) {
+      feature.currentTime = 0;
+      feature.muted = false;
+    }
+    play(feature);
+  }
+  $('watch').onclick = () => expand(true);
+  $('enlarge').onclick = () => expand(false);
+  feature.onclick = () => { if (!theater.open) toggle(); };
+  $('close').onclick = () => theater.close();
+  theater.onclick = event => { if (event.target === theater) theater.close(); };
+  theater.onclose = () => {
+    const resume = !feature.paused;
+    camera.append(feature);
+    feature.controls = false;
+    feature.loop = true;
+    if (resume) play(feature);
+  };
+  feature.controls = false;
+  updateControls();
+  draw();
+  auto.observe(camera);
+  auto.observe($('film'));
+  const trial = $('trial');
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) trial.pause();
+  }).observe(trial);
+
+  const list = window.repertoire;
+  const playlist = document.querySelector('.playlist');
+  const reel = document.querySelector('.reel');
+  let index = 0;
+  const continuous = $('continuous');
+  function setContinuous(on) {
+    continuous.setAttribute('aria-checked', String(on));
+  }
+  setContinuous(motion.matches);
+  continuous.onclick = () => setContinuous(continuous.getAttribute('aria-checked') !== 'true');
+
+  function centerThumbnail() {
+    const current = playlist.children[index];
+    playlist.scrollTo({
+      left: current.offsetLeft - (playlist.clientWidth - current.offsetWidth) / 2,
+      behavior: motion.matches ? 'smooth' : 'instant',
+    });
+  }
+  const item = i => list[(i + list.length) % list.length];
+  function select(i, start = true) {
+    index = (i + list.length) % list.length;
+    const entry = list[index];
+    clip.poster = entry.poster;
+    clip.src = entry.video;
+    clip.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
+    $('position').textContent = [index + 1, list.length].map(n => String(n).padStart(2, '0')).join(' / ');
+    $('piece').textContent = entry.title;
+    $('credit').textContent = [entry.credit, entry.label].filter(Boolean).join(' · ');
+    for (const [direction, step] of [['prev', -1], ['next', 1]]) {
+      const other = item(index + step);
+      document.querySelector('.side.' + direction + ' img').src = other.poster;
+      for (const button of document.querySelectorAll('.' + direction)) {
+        button.onclick = () => select(index + step);
+        button.title = [other.title, other.label].filter(Boolean).join(' · ');
+      }
+    }
+    [...playlist.children].forEach((b, n) => b.setAttribute('aria-pressed', n === index));
+    centerThumbnail();
+    if (start) play(clip);
+  }
+  list.forEach((entry, i) => {
+    const button = document.createElement('button');
+    button.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
+    button.title = [entry.title, entry.credit, entry.label].filter(Boolean).join(' · ');
+    const thumb = document.createElement('img');
+    thumb.loading = 'lazy';
+    thumb.alt = '';
+    thumb.src = entry.poster;
+    const title = document.createElement('strong');
+    title.textContent = entry.title;
+    const subtitle = document.createElement('span');
+    subtitle.textContent = entry.label || entry.credit || '';
+    const number = document.createElement('small');
+    number.textContent = String(i + 1).padStart(2, '0');
+    button.append(thumb, number, title, subtitle);
+    button.onclick = () => select(i);
+    button.onkeydown = event => {
+      const dest = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: list.length - 1 }[event.key];
+      if (dest === undefined) return;
+      event.preventDefault();
+      select(dest);
+      playlist.children[index].focus({ preventScroll: true });
+    };
+    playlist.append(button);
   });
-});
+  if (list.length < 2) $('performances').classList.add('single');
+  if (!list.length) {
+    $('performances').hidden = true;
+    document.querySelector('nav a[href="#gallery"]').hidden = true;
+    document.querySelector('.skip').href = '#learning';
+    document.querySelector('.skip').textContent = 'Skip to RL demo';
+    return;
+  }
+  select(0, false);
+  new ResizeObserver(centerThumbnail).observe(playlist);
+  clip.onended = () => {
+    if (continuous.getAttribute('aria-checked') === 'true') select(index + 1);
+  };
+  let touch;
+  reel.addEventListener('touchstart', e => {
+    const point = e.touches[0];
+    touch = point.clientY < clip.getBoundingClientRect().bottom - 52 ? point : null;
+  }, {passive: true});
+  reel.addEventListener('touchend', e => {
+    if (!touch || list.length < 2) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2)) select(index - Math.sign(dx));
+  });
+  auto.observe(clip);
+})();
