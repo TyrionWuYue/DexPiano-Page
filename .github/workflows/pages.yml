@@ -28,8 +28,25 @@ jobs:
         uses: actions/checkout@v6
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Exclude the local hardware metrics script from the public page
-        run: sed -i '/src="rounds[.]js"/d' dist/index.html
+      - name: Check the published Minute Waltz heatmap
+        working-directory: dist
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const html = require('node:fs').readFileSync('index.html', 'utf8');
+          const asset = 'assets/waltz-rl/metrics.js';
+          const start = html.indexOf('src="' + asset + '"');
+          assert(start >= 0 && start < html.indexOf('src="program.js"'));
+          global.window = {};
+          require('./' + asset);
+          require('./program.js');
+          const session = window.rlSessions.find(s => s.piece === 'Minute Waltz');
+          const { rounds, segments } = session.metrics;
+          assert.equal(rounds.length, session.videos.length);
+          assert.equal(segments.length, Math.ceil(session.duration / session.passageSeconds));
+          assert(segments.every(row => row.length === rounds.length));
+          assert(rounds.every(r => Number.isFinite(r.f1)));
+          JS
       - name: Refresh the stylesheet URL on each deployment
         run: sed -i "s|styles[.]css|styles.css?rev=${GITHUB_SHA}|" dist/index.html
       - name: Upload website

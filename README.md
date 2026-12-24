@@ -15,7 +15,7 @@
 - 录入新曲时，在 `dist/program.js` 的 `window.rlSessions` 数组添加一项。piece、composer 为显示名，videos 从 R00 起按轮次给出路径，poster 为封面，duration 和 passageSeconds 单位为秒，start 为首次选中位置（默认 0）。metrics 只引用该场对应数据，脚本在 program.js 前加载。没有数据或个案时省略 metrics 或 study，页面会隐藏对应区域。切换时停止旧回放并重置 A/B、时间位置和轮次。
 - `#case-study` 的 18 秒实拍短片采用同一场 Minute Waltz 的 R00、R05 和 R30。开头和结尾保留相机同期声，三联画面按 0.1 倍速播放，关键处定格，慢镜段静音。没有合成中间动作。短片和轮次录像均使用手部和琴键区域裁切。
 - `#rounds` 是一场真机训练的完整记录。R00 为基线，R01 至 R30 对应更新后的演奏。每轮取前 30 秒，使用摄像机音频与实测 MIDI 起音核对。交互区按选中时间窗对比首轮或前一轮，Follow passage 从基线起依次播放同一段。两秒一行的热力图始终相对 R00，变化以百分点计。论文的三场平均与此处的单场结果分开报告。
-- `dist/program.js` 的每个会话中 videos 数组顺序必须对应真实轮次。更换时核实录像、曲目、时长、评分来源和时钟，勿混合不同场次。仅本地使用的聚合指标文件 `dist/rounds.js` 不进入 Git。发布前需从可公开的原始实测记录重新生成并核准公开指标文件。若无指标，页面仍可播放短片和逐轮录像，图表自动隐藏。
+- `dist/program.js` 的每个会话中 videos 数组顺序必须对应真实轮次。更换时核实录像、曲目、时长、评分来源和时钟，勿混合不同场次。`#passages` 指向分段热力图。公开数据 `dist/assets/waltz-rl/metrics.js` 从同场真机原始记录按 60 Hz、每 120 步汇总 88 键的 TP、FP、FN，逐轮与实测日志核对后发布。旧本地文件 `dist/rounds.js` 不加载、不提交。其他曲目可省略指标，页面会隐藏对应图表。
 - `window.roundData.rounds` 中每轮的 f1、precision、cov（召回率）使用百分数，tp、fp、fn 为键帧计数。segments 依次按两秒时段、轮次排列，每格为 [TP, FP, FN]。全程指标使用原始计数计算。
 - `dist/fonts/` 内含 DM Sans 和 OFL 许可。站点统计仅在正式域名加载。
 
