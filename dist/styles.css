@@ -68,11 +68,23 @@ h1 small {
 }
 .intro { pointer-events: none; z-index: 1; padding-top: 6vw }
 .intro > * { width: fit-content; pointer-events: auto }
-#authors { width: min(39vw, 690px); margin: 26px 0 33px }
-.authors, .affiliations { display: flex; flex-wrap: wrap; column-gap: 1em; row-gap: 5px; font-size: clamp(15px,1.2vw,21px); color: #e5e9ee }
+#authors { width: min(39vw, 690px); margin: 22px 0 27px }
+.authors { display: flex; flex-wrap: wrap; column-gap: 1em; row-gap: 5px; font-size: clamp(15px,1.2vw,21px); color: #e5e9ee }
 sup { font-size: .63em; vertical-align: super; color: var(--blue); line-height: 0; margin-inline: 2px }
-.affiliations { margin-top: 15px; font-size: clamp(12px, .97vw, 17px); color: #bfc4cc; column-gap: .8em }
-.affiliations sup { margin: 0 4px 0 0 }
+.affiliations {
+  --mark: clamp(21px, 2.05vw, 36px);
+  display: flex; align-items: center; gap: clamp(12px, 1.35vw, 24px); margin-top: 14px;
+}
+.affiliations a { display: flex; align-items: center; gap: 5px; min-height: 40px; opacity: .92 }
+.affiliations a:hover, .affiliations a:focus-visible { opacity: 1 }
+.affiliations sup { font-size: 11px; line-height: 1; color: #c1c6ce; margin: 0; transform: translateY(calc(var(--mark) * -.35)) }
+.affiliations img { display: block; width: auto; height: var(--mark); filter: grayscale(1) }
+.affiliations .sii-mark { filter: brightness(0) invert(1) }
+/* Trim the PokeBot artwork's margins and let the video show through its white background. */
+.affiliations .pokebot img {
+  width: calc(4.1 * var(--mark)); object-fit: cover; object-position: center 73%; filter: url(#white-wordmark);
+}
+.internship { margin-top: 7px; font-size: clamp(12px, .94vw, 17px); color: #bfc4cc; font-style: italic; text-wrap: balance }
 
 .actions { gap: 12px }
 .actions > * { pointer-events: auto }
@@ -188,9 +200,12 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .reel { --width: 76vw }
   .playlist button { flex-basis: calc((100% - 48px)/4) }
 }
+@media (max-width: 960px) {
+  .stage { height: 668px }
+  .affiliations { --mark: 27px; display: grid; grid-template-columns: repeat(2, max-content); gap: 0 24px }
+}
 @media (max-width: 900px) {
   :root { --pad: 5vw }
-  .stage { height: 596px }
   .playlist button { flex-basis: calc((100% - 32px)/3) }
   h1 { font-size: 70px }
   h1 small { font-size: 22px; max-width: 46vw }
@@ -217,8 +232,8 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   h1 { font-size: min(16.5vw, 92px) }
   h1 small { max-width: 100%; font-size: clamp(19px, 4.6vw, 26px); margin: 14px auto 0 }
   #authors { width: 100%; margin: 20px 0 23px }
-  .authors, .affiliations { justify-content: center }
-  .affiliations { margin-top: 10px; row-gap: 1px }
+  .authors { justify-content: center }
+  .affiliations { --mark: min(7.5vw, 30px); margin-top: 10px; justify-content: center }
   .actions :is(a,button) { min-height: 40px; padding: 0 12px; gap: 6px }
   nav a[href="#abstract"] { display: none }
   .actions { justify-content: center; gap: 9px }

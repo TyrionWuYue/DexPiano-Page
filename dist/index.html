@@ -19,6 +19,9 @@
 </head>
 <body>
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <filter id="white-wordmark" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  -.2126 -.7152 -.0722 1 0"/>
+    </filter>
     <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.1a1.4 1.4 0 0 1 2.15-1.2l13 7.9a1.4 1.4 0 0 1 0 2.4l-13 7.9A1.4 1.4 0 0 1 5 20z"/></symbol>
     <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" stroke-linecap="butt" d="M7.5 3v18m9-18v18"/></symbol>
     <symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h4l5-4v14l-5-4H2zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
@@ -51,7 +54,7 @@
           <h1 id="title">Dex<span>Piano</span><small>Scaling Human-Like Dexterous Piano Playing with Adaptive Real-World RL</small></h1>
           <div id="authors" aria-label="Authors and affiliations">
             <p class="authors">
-              <span>Yue Wu<sup>1,2,3</sup></span>
+              <span>Yue Wu<sup>1,2,3,4</sup></span>
               <span>Kaizhe Hu<sup>1</sup></span>
               <span>Han Zhang<sup>1</sup></span>
               <span>Xi Yao<sup>1</sup></span>
@@ -59,15 +62,25 @@
               <span>Frederik Heller<sup>1</sup></span>
               <span>Zeyu Ping<sup>1</sup></span>
               <span>Tianming Wei<sup>1</sup></span>
-              <span>Zhecheng Yuan<sup>1</sup></span>
+              <span>Zhecheng Yuan<sup>1,4</sup></span>
               <span>Kairui Feng<sup>2,3</sup></span>
-              <span>Huazhe Xu<sup>1</sup></span>
+              <span>Huazhe Xu<sup>1,4</sup></span>
             </p>
-            <p class="affiliations">
-              <span><sup>1</sup>Tsinghua University</span>
-              <span><sup>2</sup>Shanghai Innovation Institute</span>
-              <span><sup>3</sup>Tongji University</span>
-            </p>
+            <div class="affiliations" role="group" aria-label="Author affiliations">
+              <a href="https://www.tsinghua.edu.cn/en/" target="_blank" rel="noopener" title="Tsinghua University">
+                <sup>1</sup><img src="assets/institutions/tsinghua.png" alt="Tsinghua University">
+              </a>
+              <a href="https://www.sii.edu.cn/" target="_blank" rel="noopener" title="Shanghai Innovation Institute">
+                <sup>2</sup><img class="sii-mark" src="assets/institutions/sii.svg" alt="Shanghai Innovation Institute">
+              </a>
+              <a href="https://www.tongji.edu.cn/" target="_blank" rel="noopener" title="Tongji University">
+                <sup>3</sup><img src="assets/institutions/tongji.svg" alt="Tongji University">
+              </a>
+              <a class="pokebot" href="https://pokebot.com/" target="_blank" rel="noopener" title="PokeBot">
+                <sup>4</sup><img src="assets/institutions/pokebot.png" alt="PokeBot">
+              </a>
+            </div>
+            <p class="internship">This work was completed during an internship at PokeBot.</p>
           </div>
           <div class="actions">
             <button id="watch" class="pill"><svg><use href="#play"/></svg>Full video</button>
