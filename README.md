@@ -9,8 +9,7 @@
 ## 内容维护
 
 - 主片 `dist/assets/minute-waltz.mp4` 保留 1080 × 1080 上下双机位和原音轨。首屏通过 CSS 选取机位，优先尝试有声播放，浏览器不允许时静音播放并提示点击开声。各播放器互斥发声。Full video 从头播放完整画面，展开按钮保留时间。更换主片时需检查画幅、封面及 `waveform.js` 中按时长均分的 480 个 RMS 采样点。
-- 画廊入口为 `#gallery`。`dist/program.js` 的 `window.repertoire` 按轮播顺序设置原片目录、曲名、署名、作品信息、选段起点（秒）及可选的未完成标记。每首对应 `dist/assets/repertoire/` 内的 60 秒 MP4 及方形 JPG，均为上侧面、下正面，共用一条录音。默认正面为主、侧面在右上角的小窗中实时显示。点小窗或 Front、Side 互换视角，保留播放时间和音轨。上下双画面仅在打开原片后显示。支持菜单选曲、缩略图方向键、左右滑动及 Autoplay next。
-- Full video 从头播放整曲，关闭后回到原选段。Nocturne、PianiCast_Adeline 录制中途保护停，标为 Partial take。首曲全片复用首屏文件。其他原片本地按 `dist/assets/full/<原片目录>/merge.mp4` 放置，仅供本机预览，已忽略。正式发布时将 `program.js` 的 fullBase 指向托管原片的公开目录（以 / 结尾），留空的公开地址会隐藏对应入口。不要把整个本地 dist 拷贝上线。
+- 画廊入口为 `#gallery`。`dist/program.js` 的 `window.repertoire` 按轮播顺序设置原片目录、曲名、署名、作品信息、选段起点（秒）及可选的未完成标记。每首对应 `dist/assets/repertoire/` 内的 60 秒 MP4 及方形 JPG，均为上侧面、下正面，共用一条录音。默认正面为主、侧面在右上角的小窗中实时显示。点小窗或 Front、Side 互换视角，保留播放时间和音轨。画廊仅提供选段，不加载原片。支持菜单选曲、缩略图方向键、左右滑动及 Autoplay next。
 - 摘要下方的 teaser 来自论文草稿图 1。主片与实拍 RL 演示来自不同录像。
 - `#learning` 是真机 model-based RL 的入口。选曲器统一控制逐轮回放、实测图表和可选的个案短片。普通演奏画廊和真机 RL 的曲目清单相互独立。
 - 录入新曲时，在 `dist/program.js` 的 `window.rlSessions` 数组添加一项。piece、composer 为显示名，videos 从 R00 起按轮次给出路径，poster 为封面，duration 和 passageSeconds 单位为秒，start 为首次选中位置（默认 0）。metrics 只引用该场对应数据，脚本在 program.js 前加载。没有数据或个案时省略 metrics 或 study，页面会隐藏对应区域。切换时停止旧回放并重置 A/B、时间位置和轮次。

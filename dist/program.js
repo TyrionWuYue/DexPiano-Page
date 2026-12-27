@@ -1,5 +1,3 @@
-// Published excerpts are self-contained. Point fullBase at the hosted recordings when available.
-const fullBase = ['localhost', '127.0.0.1', ''].includes(window.location?.hostname) ? 'assets/full/' : '';
 // Source folder, title, credit, work, excerpt start in seconds, optional partial recording.
 window.repertoire = [
   ['MinuteWaltz', 'Minute Waltz', 'Frédéric Chopin', 'Op. 64 No. 1', 0.133],
@@ -35,7 +33,6 @@ window.repertoire = [
     title, credit, label, start, partial,
     video: `assets/repertoire/${file}.mp4`,
     poster: `assets/repertoire/${file}.jpg`,
-    full: source === 'MinuteWaltz' ? 'assets/minute-waltz.mp4' : fullBase && `${fullBase}${source}/merge.mp4`,
   };
 });
 

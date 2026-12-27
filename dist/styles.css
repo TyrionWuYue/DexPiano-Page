@@ -125,7 +125,7 @@ sup { font-size: .63em; vertical-align: super; color: var(--blue); line-height: 
 body:has(dialog[open]) { overflow: hidden }
 dialog { border: 0; color: white; background: transparent; max-width: none; max-height: none; padding: 0; overflow: visible }
 dialog::backdrop { background: #030507f7 }
-#close, #close-recording { position: fixed; top: 16px; right: 16px; background: #121418bb; z-index: 1 }
+#close { position: fixed; top: 16px; right: 16px; background: #121418bb; z-index: 1 }
 #screen video { width: min(100vw, 93dvh); aspect-ratio: 1; display: block }
 #performances { overflow: hidden; padding-bottom: var(--gap) }
 .section-head {
@@ -189,18 +189,7 @@ dialog::backdrop { background: #030507f7 }
 }
 .caption h3 { font-size: 24px }
 .caption p { color: var(--muted); margin-top: 3px; font-size: 15px }
-.gallery-actions { display: flex; align-items: center; justify-self: end; gap: clamp(12px, 2vw, 32px) }
-#open-recording {
-  padding: 0 17px; min-height: 44px; border: 1px solid #ffffff55; border-radius: 24px;
-  font-size: 14px; font-weight: 500; white-space: nowrap; gap: 7px;
-}
-#open-recording svg { width: 15px }
-#open-recording:hover { border-color: var(--blue) }
-#recording { text-align: center }
-#recording h3 { font-size: 20px; margin: 0 0 10px }
-#recording video { display: block; width: min(100vw, 82dvh); aspect-ratio: 1; background: #000 }
-#recording p { margin: 10px 0 0; color: var(--muted); font-size: 14px }
-#continuous { white-space: nowrap; font-size: 14px; min-height: 44px }
+#continuous { justify-self: end; white-space: nowrap; font-size: 14px; min-height: 44px }
 #continuous::after {
   content: ""; width: 38px; height: 22px; border-radius: 20px;
   background: radial-gradient(circle at 11px, #fff 7px, transparent 8px) #484d54;
@@ -254,8 +243,6 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   #volume { min-width: 32px }
   #volume span { display: none }
   .reel { --width: min(76vw, 116svh) }
-  .gallery-actions { gap: 12px }
-  #open-recording { padding-inline: 12px }
   .playlist button { flex-basis: calc((100% - 48px)/4) }
 }
 @media (max-width: 960px) {
@@ -265,10 +252,6 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 @media (max-width: 900px) {
   :root { --pad: 5vw }
   .playlist button { flex-basis: calc((100% - 32px)/3) }
-  .gallery-meta { grid-template-columns: 1fr auto; row-gap: 10px }
-  .views { grid-area: 1 / 2; justify-self: end }
-  .gallery-actions { grid-area: 2 / 2 }
-  .caption { grid-row: 1 / 3 }
   h1 { font-size: 70px }
   h1 small { font-size: 22px; max-width: 46vw }
   .actions a { padding: 0 12px; gap: 6px }
@@ -321,13 +304,9 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .reel video, .side, .side img { border-radius: 10px }
   .caption h3 { font-size: 23px }
   .caption p { font-size: 13px }
-  .gallery-meta { margin-block: 8px 16px; gap: 10px 8px }
-  .views { grid-area: 1 / 1 / 2 / 3; justify-self: center }
+  .gallery-meta { grid-template-columns: 1fr auto; margin-block: 8px 16px; gap: 8px }
+  .views { gap: 12px }
   .caption { grid-column: 1 / -1; grid-row: 2; text-align: center }
-  .gallery-actions { grid-area: 3 / 1 / 4 / 3; justify-self: stretch; justify-content: space-between }
-  #open-recording { min-height: 40px }
-  #recording h3 { font-size: 16px; padding-inline: 58px }
-  #recording video { width: min(100vw, 75dvh) }
   .piece-picker { min-height: 40px; padding-inline: 10px; gap: 5px }
   #position { font-size: 13px; word-spacing: 0 }
   .playlist { gap: 10px }

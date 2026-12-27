@@ -5,7 +5,6 @@
   const feature = $('feature');
   const clip = $('clip');
   const theater = $('theater');
-  const recording = $('recording');
   const camera = document.querySelector('.camera');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
@@ -42,7 +41,7 @@
     }
   }
   const auto = new IntersectionObserver(entries => {
-    if (theater.open || recording.open) return;
+    if (theater.open) return;
     for (const entry of entries) {
       const target = entry.target === camera ? feature : entry.target;
       visible.set(target, entry.intersectionRatio);
@@ -238,8 +237,6 @@
   function select(i, start = true) {
     index = (i + list.length) % list.length;
     const entry = list[index];
-    $('open-recording').hidden = !entry.full;
-    $('open-recording').querySelector('span').textContent = entry.partial ? 'Partial take' : 'Full video';
     previewContext.clearRect(0, 0, preview.width, preview.height);
     swap.querySelector('img').src = entry.poster;
     clip.poster = entry.poster;
@@ -295,35 +292,6 @@
     document.querySelector('.skip').textContent = 'Skip to RL demo';
     return;
   }
-  // The full recording loads only on demand. Keep the excerpt buffered at its exact position.
-  const full = $('full-clip');
-  let resumeClip, wasMuted;
-  $('open-recording').onclick = () => {
-    const entry = list[index];
-    resumeClip = !clip.paused;
-    wasMuted = clip.muted;
-    clip.pause();
-    $('recording-title').textContent = entry.title;
-    $('recording-note').textContent = entry.partial
-      ? 'This recording ends at a protective stop.'
-      : 'Gallery excerpt starts at ' + clock(entry.start) + '.';
-    full.src = entry.full;
-    full.muted = false;
-    recording.showModal();
-    play(full);
-  };
-  $('close-recording').onclick = () => recording.close();
-  recording.onclick = event => { if (event.target === recording) recording.close(); };
-  full.onerror = () => {
-    $('recording-note').textContent = 'Recording unavailable. Close to return to the excerpt.';
-  };
-  recording.onclose = () => {
-    full.pause();
-    clip.muted = wasMuted || full.muted;
-    full.removeAttribute('src');
-    full.load();
-    if (resumeClip) play(clip);
-  };
   select(0, false);
   new ResizeObserver(centerThumbnail).observe(playlist);
   clip.onended = () => {

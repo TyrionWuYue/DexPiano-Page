@@ -164,17 +164,8 @@
           <button data-view="front" aria-pressed="true" aria-controls="clip">Front</button>
           <button data-view="side" aria-pressed="false" aria-controls="clip">Side</button>
         </div>
-        <div class="gallery-actions">
-          <button id="open-recording" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg><span>Full video</span></button>
-          <button type="button" id="continuous" role="switch" aria-checked="true">Autoplay next</button>
-        </div>
+        <button type="button" id="continuous" role="switch" aria-checked="true">Autoplay next</button>
       </div>
-      <dialog id="recording" aria-labelledby="recording-title">
-        <button class="circle" id="close-recording" aria-label="Close recording" autofocus><svg><use href="#x"/></svg></button>
-        <h3 id="recording-title"></h3>
-        <video id="full-clip" playsinline controls preload="none"></video>
-        <p id="recording-note"></p>
-      </dialog>
       <div class="playlist wrap" aria-label="Choose a clip" role="group"></div>
     </section>
 
