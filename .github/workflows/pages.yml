@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'dist/**'
+      - 'scripts/render-page.mjs'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -28,27 +29,37 @@ jobs:
         uses: actions/checkout@v6
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Check the published Minute Waltz heatmap
+      - name: Check both hardware sessions and heatmaps
         working-directory: dist
         run: |
           node <<'JS'
           const assert = require('node:assert/strict');
           const html = require('node:fs').readFileSync('index.html', 'utf8');
-          const asset = 'assets/waltz-rl/metrics.js';
-          const start = html.indexOf('src="' + asset + '"');
-          assert(start >= 0 && start < html.indexOf('src="program.js"'));
           global.window = {};
-          require('./' + asset);
+          for (const folder of ['waltz-rl', 'winter-wind-rl']) {
+            const asset = 'assets/' + folder + '/metrics.js';
+            const start = html.indexOf('src="' + asset + '"');
+            assert(start >= 0 && start < html.indexOf('src="program.js"'));
+            require('./' + asset);
+          }
           require('./program.js');
-          const session = window.rlSessions.find(s => s.piece === 'Minute Waltz');
-          const { rounds, segments } = session.metrics;
-          assert.equal(rounds.length, session.videos.length);
-          assert.equal(segments.length, Math.ceil(session.duration / session.passageSeconds));
-          assert(segments.every(row => row.length === rounds.length));
-          assert(rounds.every(r => Number.isFinite(r.f1)));
+          for (const id of ['minute-waltz', 'winter-wind']) {
+            const session = window.rlSessions.find(s => s.id === id);
+            const { rounds, segments } = session.metrics;
+            assert.equal(rounds.length, session.videos.length);
+            assert.equal(segments.length, Math.ceil(session.duration / session.passageSeconds));
+            assert(segments.every(row => row.length === rounds.length));
+            assert(rounds.every(r => Number.isFinite(r.f1)));
+            const study = session.study ? [session.study.video, session.study.poster] : [];
+            for (const path of [session.poster, ...session.videos, ...study]) {
+              assert(require('node:fs').statSync(path).size > 0, path);
+            }
+          }
           JS
-      - name: Refresh stylesheet and script URLs on each deployment
-        run: sed -E -i "s/([.](css|js))\"/\1?rev=${GITHUB_SHA}\"/g" dist/index.html
+      - name: Include styles and player scripts in the HTML response
+        run: |
+          node scripts/render-page.mjs > "$RUNNER_TEMP/index.html"
+          mv "$RUNNER_TEMP/index.html" dist/index.html
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:

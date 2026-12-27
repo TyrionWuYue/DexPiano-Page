@@ -4,14 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08090b">
-  <meta name="description" content="Watch two dexterous robot hands play Chopin’s Minute Waltz and explore how reinforcement learning changes a performance across rounds.">
+  <meta name="description" content="Watch two dexterous robot hands play Chopin’s Minute Waltz and explore how RL changes a performance across rounds.">
   <meta name="citation_title" content="DexPiano: Scaling Human-Like Dexterous Piano Playing with Adaptive Real-World RL">
   <meta property="og:title" content="DexPiano — Closed-loop piano playing with adaptive real-world RL">
   <meta property="og:image" content="https://tyrionwuyue.github.io/DexPiano-Page/assets/minute-waltz.jpg">
   <title>DexPiano — Scaling Human-Like Dexterous Piano Playing with Adaptive Real-World RL</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/minute-waltz.jpg" as="image" fetchpriority="high">
+  <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script defer src="assets/waltz-rl/metrics.js"></script>
+  <script defer src="assets/winter-wind-rl/metrics.js"></script>
   <script defer src="program.js"></script>
   <script defer src="waveform.js"></script>
   <script defer src="app.js"></script>
@@ -42,13 +45,13 @@
         <a class="brand" href="#performance"><img src="assets/favicon.svg" alt="">DexPiano</a>
         <nav aria-label="Project">
           <a href="#abstract">Abstract</a>
-          <a href="#gallery"><span>Zero-shot </span>Gallery</a>
+          <a href="#gallery">Gallery</a>
           <a href="#learning">Real-World RL</a>
         </nav>
       </header>
       <div class="stage">
         <div class="camera">
-          <video id="feature" src="assets/minute-waltz.mp4" poster="assets/minute-waltz.jpg" playsinline loop controls aria-label="DexPiano playing Chopin’s Minute Waltz"></video>
+          <video id="feature" preload="none" src="assets/minute-waltz.mp4" poster="assets/minute-waltz.jpg" playsinline loop controls aria-label="DexPiano playing Chopin’s Minute Waltz"></video>
         </div>
         <div class="wrap intro">
           <h1 id="title">Dex<span>Piano</span><small>Scaling Human-Like Dexterous Piano Playing with Adaptive Real-World RL</small></h1>
@@ -116,13 +119,13 @@
     <div class="research">
       <section id="abstract" class="reading" aria-labelledby="abstract-title">
         <h2 id="abstract-title">Abstract</h2>
-        <p>Can a robot use feedback from a real piano both to control its hands during a performance and to improve between performances? We introduce <strong>DexPiano</strong>, a model-based reinforcement learning framework for <strong>closed-loop dexterous piano playing</strong> on a 56-degree-of-freedom bimanual robot.</p>
+        <p>Can a robot use feedback from a real piano both to control its hands during a performance and to improve between performances? We introduce <strong>DexPiano</strong>, a model-based RL framework for <strong>closed-loop dexterous piano playing</strong> on a 56-degree-of-freedom bimanual robot.</p>
         <p>We learn a single policy across 44 full-length pieces in simulation using motion priors from monocular videos of human pianists. A differentiable world model connects discrete MIDI events to hand motion through forward kinematics. On a physical piano, the policy uses live joint measurements and MIDI feedback to adjust its next action every 16.7 milliseconds.</p>
         <p>On hardware, the policy controls both hands at <strong>60 Hz</strong> and transfers zero-shot to a held-out piece. We then alternate physical performances with policy updates in the adapted model. Within 25 minutes per piece, Micro-F1 improves by 9.6 percentage points on <i>Minute Waltz</i> and 14.3 on <i>Für Elise</i>, measured over the opening 30 seconds.</p>
       </section>
       <figure class="wrap teaser">
         <a href="assets/teaser.png" target="_blank" rel="noopener" aria-label="Open the full-resolution teaser figure">
-          <img src="assets/teaser.png" width="2320" height="1034" loading="lazy" alt="Human video priors, generalist policy training across 44 pieces, and real-world learning with two dexterous hands.">
+          <img fetchpriority="low" src="assets/teaser.png" width="2320" height="1034" loading="lazy" alt="Human video priors, generalist policy training across 44 pieces, and real-world learning with two dexterous hands.">
         </a>
         <figcaption><strong>Closed-loop execution and adaptation.</strong> DexPiano runs the policy on hardware, adjusting each command from live MIDI and joint feedback. Between trials, the same differentiable world model learns from the recorded motion and guides the next policy update.</figcaption>
       </figure>
@@ -130,8 +133,7 @@
 
     <section id="performances" aria-labelledby="repertoire-title">
       <div class="wrap section-head" id="gallery">
-        <h2 id="repertoire-title"><span>Zero-shot</span> performances</h2>
-        <p id="gallery-description">One simulation-trained policy plays all <span id="piece-count"></span> pieces without fine-tuning on hardware.</p>
+        <h2 id="repertoire-title"><span>Generalist</span> piano playing on hardware</h2>
       </div>
       <div class="concert wrap">
         <div class="reel" data-view="front">
@@ -175,36 +177,29 @@
     <section id="learning" aria-labelledby="rl-title">
       <div class="wrap">
         <div class="rl-heading" id="results">
-          <h2 id="rl-title">Real-world reinforcement learning</h2>
-          <p class="intro-copy">DexPiano uses <strong>model-based RL</strong> to improve between performances. After each trial on the piano, we refine the world model with the recorded data and train the policy in the updated model.</p>
+          <h2 id="rl-title"><span>Real-World</span> RL</h2>
+          <ol class="cycle" aria-label="One round of model-based RL">
+            <li>
+              <h3>Play in closed loop</h3>
+              <p>The policy adjusts both hands at 60 Hz using joint feedback and live MIDI key states.</p>
+            </li>
+            <li>
+              <h3>Adapt the world model</h3>
+              <p>We use each trial to refine predictions of joint motion and key presses.</p>
+            </li>
+            <li>
+              <h3>Update the policy</h3>
+              <p>We train the policy on imagined rollouts in the frozen model, then test it on the piano.</p>
+            </li>
+          </ol>
         </div>
-        <ol class="cycle" aria-label="One round of model-based reinforcement learning">
-          <li>
-            <h3>Play in closed loop</h3>
-            <p>At 60 Hz, the policy uses joint feedback and live MIDI key states to adjust both hands as they play.</p>
-          </li>
-          <li>
-            <h3>Adapt the world model</h3>
-            <p>We use the recorded trial to refine predictions of joint motion and key activation while keeping the model backbone fixed.</p>
-          </li>
-          <li>
-            <h3>Update the policy</h3>
-            <p>We freeze the adapted model, backpropagate through imagined rollouts and test the updated policy on the piano.</p>
-          </li>
-        </ol>
         <div class="lab" id="rounds">
           <div class="piece-bar">
-            <label for="rl-piece">Select a piece</label>
-            <select id="rl-piece" aria-controls="round-report case-study"></select>
+            <div id="rl-piece" role="group" aria-label="Select a piece"></div>
             <span id="session-info" aria-live="polite"></span>
-            <a href="#case-study" id="case-link">View case study ↓</a>
+            <a href="#case-study" id="case-link"><svg aria-hidden="true"><use href="#play"/></svg>Slow motion</a>
           </div>
-          <section id="round-report" aria-labelledby="round-title">
-            <div class="lab-head">
-              <h3 id="round-title">Learning across rounds</h3>
-              <div class="finish measured" id="finish" aria-label="Micro-F1 from baseline to final round"></div>
-            </div>
-            <p class="instruction"></p>
+          <section id="round-report" aria-label="Learning across rounds">
             <div class="deck">
               <div class="deck-head">
                 <div class="round-select">
@@ -213,57 +208,64 @@
                   <button id="forward" aria-label="Next round">›</button>
                 </div>
                 <span id="status" role="status"></span>
-                <label>Compare with <select id="baseline"><option value="first">Round 00</option><option value="last">Previous</option></select></label>
+                <label>Compare with <select id="baseline" aria-label="Compare with"><option value="first">Round 00</option><option value="last">Previous</option></select></label>
               </div>
-              <video id="trial" preload="none" playsinline controls></video>
+              <video id="trial" loading="lazy" preload="none" playsinline controls></video>
               <div class="deck-tools">
                 <div id="takes" role="group" aria-label="Jump to a round"></div>
                 <div class="play-modes">
-                  <button id="ab">Replay A/B</button>
-                  <button id="sweep">Follow passage</button>
+                  <button id="ab" title="Compare this passage in two rounds">Replay A/B</button>
+                  <button id="sweep">Play all rounds</button>
                 </div>
               </div>
             </div>
-            <div class="charts measured">
-              <section aria-label="Micro-F1 by round">
-                <div class="score-line"><span>Micro-F1</span><strong id="score"></strong><span id="delta"></span></div>
-                <div class="plot">
-                  <div id="axis"></div>
-                  <div id="chart" role="group" aria-label="Select a round on the learning curve"></div>
+            <div class="trial-details">
+              <section class="case" id="case-study" aria-labelledby="case-title" hidden>
+                <div class="case-intro">
+                  <div class="case-heading">
+                    <h3 id="case-title">Slow motion</h3>
+                    <span id="case-rounds"></span>
+                  </div>
+                  <p id="case-copy"></p>
                 </div>
+                <figure class="spotlight">
+                  <video id="film" aria-describedby="case-rounds case-copy" loading="lazy" muted playsinline controls preload="none"></video>
+                  <div id="chapters" role="group" aria-label="Review a moment in slow motion"></div>
+                </figure>
               </section>
-              <section class="stat-column">
-                <h4>Full performance <small id="pair"></small></h4>
-                <dl id="metrics"></dl>
-              </section>
+              <div class="charts measured">
+                <section aria-label="Micro-F1 by round">
+                  <div class="score-line">
+                    <h3>Micro-F1 by round</h3>
+                    <div class="score-values"><strong id="score"></strong><span id="delta"></span></div>
+                  </div>
+                  <div class="plot">
+                    <div id="axis"></div>
+                    <div id="chart" role="group" aria-label="Select a round on the learning curve"></div>
+                  </div>
+                </section>
+                <section class="stat-column">
+                  <div class="stat-heading">
+                    <h3>Full trial</h3>
+                    <details class="metric-help">
+                      <summary aria-label="How scores are calculated" title="How scores are calculated">i</summary>
+                      <p>Each piece shows one session. R00 is the baseline. Micro-F1 counts all 88 keys at 60 Hz, so a held note spans multiple frames.</p>
+                    </details>
+                    <span id="pair"></span>
+                  </div>
+                  <dl id="metrics"></dl>
+                </section>
+              </div>
             </div>
             <section id="passages" class="measured progress" aria-labelledby="map-title">
               <div class="map-head">
-                <h4 id="map-title">Progress by passage</h4>
+                <h3 id="map-title">Progress by passage</h3>
                 <span id="improved"></span>
                 <span class="scale">−12 <i></i> +12 pp vs. R00</span>
               </div>
               <p id="cell-info" aria-live="polite"></p>
               <div class="map-scroll"><div id="heatmap"></div></div>
-              <p class="note">Each cell shows the change in Micro-F1 from the same passage in round 00. Green indicates improvement and coral indicates a decline. The right columns compare the baseline with the final round.</p>
             </section>
-            <details>
-              <summary>Experimental setup and reporting</summary>
-              <p>Two UR5e arms and two Sharpa Wave hands play an 88-key Roland digital piano. At 60 Hz the policy updates the motion prior using robot joint states and live MIDI key activations. After each performance, we adapt the world model to the recorded trajectory and optimize the policy through imagined rollouts.</p>
-              <p>Round 00 is the initial policy. Each subsequent round shows a new physical trial after a policy update. We compute Micro-F1 over all 88 keys and control steps in the selected window. Off-target and missed counts refer to key frames. One sustained note can contribute multiple frames.</p>
-              <p>The selected recordings cover a single session. The paper reports a mean gain of 9.6 percentage points across three <i>Minute Waltz</i> sessions and a gain of 14.3 points on the held-out <i>Für Elise</i>. Both evaluations use the first 30 seconds.</p>
-            </details>
-          </section>
-          <section class="case" id="case-study" aria-labelledby="case-title" hidden>
-            <div class="case-intro">
-              <h3 id="case-title">Real-World RL Case Study</h3>
-              <p id="case-copy"></p>
-            </div>
-            <figure class="spotlight">
-              <video id="film" muted playsinline controls preload="none"></video>
-              <div id="chapters" role="group" aria-label="Review a moment in slow motion"></div>
-              <figcaption id="case-caption"></figcaption>
-            </figure>
           </section>
         </div>
       </div>

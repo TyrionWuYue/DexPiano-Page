@@ -3,15 +3,22 @@
 (() => {
   const $ = id => document.getElementById(id);
   const feature = $('feature');
-  const clip = $('clip');
+  let clip = $('clip');
+  // Keep the next decoder off the page. Promote it directly instead of requesting its URL twice.
+  let standby = clip.cloneNode(false);
+  standby.removeAttribute('id');
+  const gallery = document.querySelector('.gallery-player');
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const connection = navigator.connection;
+  const economical = () => connection?.saveData || /2g/.test(connection?.effectiveType);
+  const mayPrefetch = () => !document.hidden && !economical() && motion.matches;
   const theater = $('theater');
   const camera = document.querySelector('.camera');
-  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
   const play = video => video.play().catch(() => { /* Native or custom play remains available. */ });
 
   // Only one performance should be audible or decoding while the user scrolls.
-  const videos = [...document.querySelectorAll('video')];
+  const videos = [...document.querySelectorAll('video'), standby];
   const pausedByUser = new Set();
   const visible = new Map();
   let attemptSound = true;
@@ -19,7 +26,7 @@
   const audible = v => !v.muted && v.volume > 0;
 
   function claimSound(source) {
-    if (!audible(source)) return;
+    if (source === standby || !audible(source)) return;
     attemptSound = false;
     blockedSound = false;
     for (const other of videos) {
@@ -43,9 +50,12 @@
   const auto = new IntersectionObserver(entries => {
     if (theater.open) return;
     for (const entry of entries) {
-      const target = entry.target === camera ? feature : entry.target;
+      const target = entry.target === camera ? feature : entry.target === gallery ? clip : entry.target;
       visible.set(target, entry.intersectionRatio);
-      if (entry.intersectionRatio === 0) target.pause();
+      if (entry.intersectionRatio === 0) {
+        target.pause();
+        if (target === clip) clearStandby();
+      }
     }
     if (!motion.matches || videos.some(v => !v.paused)) return;
     for (const [video, ratio] of visible) {
@@ -64,11 +74,13 @@
   for (const video of videos) {
     video.addEventListener('volumechange', () => claimSound(video));
     video.addEventListener('play', () => {
+      if (video === standby) return;
       claimSound(video);
       pausedByUser.delete(video);
       videos.filter(v => v !== video).forEach(v => v.pause());
     });
     video.addEventListener('pause', () => {
+      if (video === standby) return;
       const bounds = (video === feature && !theater.open ? camera : video).getBoundingClientRect();
       if (!video.ended && bounds.top < innerHeight && bounds.bottom > 0) pausedByUser.add(video);
     });
@@ -164,18 +176,32 @@
   feature.controls = false;
   updateControls();
   draw();
-  auto.observe(camera);
+  // Jump straight to deep links. A smooth initial scroll starts every video it passes.
+  if (location.hash && location.hash !== '#performance') {
+    document.documentElement.style.scrollBehavior = 'auto';
+    window.addEventListener('load', () => requestAnimationFrame(() => {
+      document.documentElement.style.removeProperty('scroll-behavior');
+      auto.observe(camera);
+    }), { once: true });
+  } else {
+    if (mayPrefetch()) feature.preload = 'auto';
+    auto.observe(camera);
+  }
   auto.observe($('film'));
+  // A newly selected piece has its own film, even when the previous one was paused.
+  $('film').addEventListener('emptied', () => pausedByUser.delete($('film')));
   const trial = $('trial');
   new IntersectionObserver(([entry]) => {
-    if (!entry.isIntersecting) trial.pause();
+    if (entry.isIntersecting || trial.paused) return;
+    // A heatmap jump may have already scrolled the player back into view.
+    const bounds = trial.getBoundingClientRect();
+    if (bounds.bottom <= 0 || bounds.top >= innerHeight) trial.pause();
   }).observe(trial);
 
   const list = window.repertoire;
   const playlist = document.querySelector('.playlist');
   const reel = document.querySelector('.reel');
   const numberOf = n => String(n).padStart(2, '0');
-  $('piece-count').textContent = list.length;
   let index = 0;
 
   // Crop the opposite camera from the same decoded frame. Never seek or start a second player.
@@ -189,23 +215,46 @@
     const y = reel.dataset.view === 'front' ? 0 : clip.videoHeight - height;
     previewContext.drawImage(clip, 0, y, clip.videoWidth, height, 0, 0, preview.width, preview.height);
   }
-  if (clip.requestVideoFrameCallback) {
-    function onFrame() {
-      drawPreview();
-      clip.requestVideoFrameCallback(onFrame);
+  function bindClip(video) {
+    const drawActive = () => { if (video === clip) drawPreview(); };
+    if (video.requestVideoFrameCallback) {
+      function onFrame() {
+        drawActive();
+        video.requestVideoFrameCallback(onFrame);
+      }
+      video.requestVideoFrameCallback(onFrame);
+    } else {
+      let animation;
+      function onFrame() {
+        drawActive();
+        if (!video.paused) animation = requestAnimationFrame(onFrame);
+      }
+      video.addEventListener('play', onFrame);
+      video.addEventListener('pause', () => cancelAnimationFrame(animation));
     }
-    clip.requestVideoFrameCallback(onFrame);
-  } else {
-    let animation;
-    function onFrame() {
-      drawPreview();
-      animation = requestAnimationFrame(onFrame);
+    video.addEventListener('loadeddata', drawActive);
+    video.addEventListener('seeked', drawActive);
+    video.addEventListener('timeupdate', () => {
+      if (video !== clip) return;
+      const progress = video.duration ? 100 * video.currentTime / video.duration : 0;
+      playlist.style.setProperty('--progress', progress + '%');
+      planNext();
+    });
+    video.addEventListener('playing', () => {
+      if (video === clip) playlist.classList.add('playing');
+    });
+    for (const event of ['pause', 'waiting', 'emptied']) {
+      video.addEventListener(event, () => {
+        if (video === clip) playlist.classList.remove('playing');
+      });
     }
-    clip.addEventListener('play', onFrame);
-    clip.addEventListener('pause', () => cancelAnimationFrame(animation));
+    video.addEventListener('waiting', () => {
+      if (video === clip) clearStandby();
+    });
+    video.addEventListener('ended', () => {
+      if (video === clip && autoplay()) select(index + 1);
+    });
   }
-  clip.addEventListener('loadeddata', drawPreview);
-  clip.addEventListener('seeked', drawPreview);
 
   function showCamera(view) {
     reel.dataset.view = view;
@@ -218,16 +267,21 @@
   swap.onclick = () => showCamera(reel.dataset.view === 'front' ? 'side' : 'front');
 
   const continuous = $('continuous');
+  const autoplay = () => continuous.getAttribute('aria-checked') === 'true';
   function setContinuous(on) {
     continuous.setAttribute('aria-checked', String(on));
   }
   setContinuous(motion.matches);
-  continuous.onclick = () => setContinuous(continuous.getAttribute('aria-checked') !== 'true');
+  continuous.onclick = () => {
+    setContinuous(!autoplay());
+    if (autoplay()) planNext();
+    else clearStandby();
+  };
 
   const query = $('query');
   const lookup = $('lookup');
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const terms = list.map(entry => normalize([entry.title, entry.credit, entry.label].join(' ')));
+  const terms = list.map(entry => normalize([entry.title, entry.credit, entry.label, entry.badge].join(' ')));
 
   function centerPiece() {
     const row = playlist.children[index];
@@ -283,13 +337,88 @@
   previous.onclick = () => select(index - 1);
   next.onclick = () => select(index + 1);
 
+  function bufferedAhead(video) {
+    const ranges = video.buffered;
+    for (let i = 0; i < ranges.length; i++) {
+      if (ranges.start(i) <= video.currentTime && video.currentTime <= ranges.end(i)) {
+        return ranges.end(i) - video.currentTime;
+      }
+    }
+    return 0;
+  }
+
+  let hoverTimer;
+  function cancelHint() {
+    clearTimeout(hoverTimer);
+    hoverTimer = null;
+  }
+  function clearStandby() {
+    cancelHint();
+    if (!standby.hasAttribute('src')) return;
+    standby.preload = 'none';
+    standby.removeAttribute('poster');
+    standby.removeAttribute('src');
+    standby.load();
+  }
+
+  // Only one speculative request per selection. Never replace it on incidental mouse movement.
+  function prepare(entry) {
+    if (!mayPrefetch() || !autoplay() || clip.paused || clip.readyState < 3 || !(visible.get(clip) > 0) ||
+        entry === list[index] || standby.hasAttribute('src')) return;
+    const remaining = clip.duration - clip.currentTime;
+    if (bufferedAhead(clip) < Math.min(8, remaining - 0.1)) return;
+    standby.muted = true;
+    standby.preload = 'auto';
+    standby.src = entry.video;
+  }
+  function planNext() {
+    if (!hoverTimer && clip.currentTime >= 1) prepare(item(index + 1));
+  }
+  function hint(entry) {
+    cancelHint();
+    if (entry === list[index] || standby.hasAttribute('src')) return;
+    hoverTimer = setTimeout(() => {
+      hoverTimer = null;
+      prepare(entry);
+    }, 450);
+  }
+
+  function loadClip(entry) {
+    cancelHint();
+    if (standby.getAttribute('src') !== entry.video || standby.error ||
+        document.fullscreenElement === clip || clip.webkitDisplayingFullscreen) {
+      clearStandby();
+      if (clip.hasAttribute('src')) clip.poster = entry.poster;
+      clip.src = entry.video;
+      return;
+    }
+
+    // Keep the buffered bytes and decoded first frame, even if the request is still in flight.
+    const old = clip;
+    clip = standby;
+    standby = old;
+    visible.set(clip, visible.get(old));
+    visible.delete(old);
+    pausedByUser.delete(clip);
+    old.pause();
+    old.removeAttribute('id');
+    clip.id = 'clip';
+    clip.volume = old.volume;
+    clip.muted = old.muted;
+    clip.playbackRate = old.playbackRate;
+    if (clip.readyState < 2) clip.poster = entry.poster;
+    old.replaceWith(clip);
+    clearStandby();
+    drawPreview();
+  }
+
   function select(i, start = true) {
     index = (i + list.length) % list.length;
     const entry = list[index];
     previewContext.clearRect(0, 0, preview.width, preview.height);
-    swap.querySelector('img').src = entry.poster;
-    clip.poster = entry.poster;
-    clip.src = entry.video;
+    if (start) swap.querySelector('img').src = entry.poster;
+    playlist.classList.remove('playing');
+    loadClip(entry);
     clip.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
     $('position').textContent = numberOf(index + 1) + ' / ' + numberOf(list.length);
     $('position').setAttribute('aria-label', entry.title + ', ' + (index + 1) + ' of ' + list.length);
@@ -302,11 +431,17 @@
   }
   list.forEach((entry, i) => {
     const button = document.createElement('button');
-    button.title = [entry.title, entry.credit, entry.label].filter(Boolean).join(' · ');
+    button.title = [entry.title, entry.credit, entry.label, entry.badge].filter(Boolean).join(' · ');
     button.setAttribute('aria-label', button.title);
     button.setAttribute('aria-controls', 'clip');
     const title = document.createElement('strong');
     title.textContent = entry.title;
+    if (entry.badge) {
+      const badge = document.createElement('span');
+      badge.className = 'piece-badge';
+      badge.textContent = entry.badge;
+      title.append(badge);
+    }
     const subtitle = document.createElement('span');
     subtitle.textContent = entry.credit;
     subtitle.className = 'composer';
@@ -333,6 +468,10 @@
       select([...playlist.children].indexOf(target));
       if (!query.hidden) centerPiece();
     };
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') hint(entry);
+    });
+    button.addEventListener('pointerleave', cancelHint);
     playlist.append(button);
   });
   if (list.length < 2) $('performances').classList.add('single');
@@ -343,6 +482,8 @@
     document.querySelector('.skip').textContent = 'Skip to RL demo';
     return;
   }
+  bindClip(clip);
+  bindClip(standby);
   select(0, false);
   // Keep whole rows visible as the adjacent video changes size.
   new ResizeObserver(() => {
@@ -350,17 +491,25 @@
     playlist.style.setProperty('--rows', rows);
     centerPiece();
   }).observe(playlist);
-  clip.addEventListener('timeupdate', () => {
-    const progress = clip.duration ? 100 * clip.currentTime / clip.duration : 0;
-    playlist.style.setProperty('--progress', progress + '%');
-  });
-  clip.addEventListener('playing', () => playlist.classList.add('playing'));
-  for (const event of ['pause', 'waiting', 'emptied']) {
-    clip.addEventListener(event, () => playlist.classList.remove('playing'));
+  // Start the first request while the reader is approaching the gallery.
+  function warmGallery() {
+    if (!swap.querySelector('img').hasAttribute('src')) {
+      clip.poster = swap.querySelector('img').src = list[index].poster;
+    }
+    if (mayPrefetch() && clip.readyState === 0 && clip.preload === 'none' &&
+        (feature.paused || bufferedAhead(feature) >= 5)) clip.preload = 'auto';
   }
-  clip.onended = () => {
-    if (continuous.getAttribute('aria-checked') === 'true') select(index + 1);
-  };
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) warmGallery();
+  }, { rootMargin: '0px 0px ' + innerHeight + 'px 0px' }).observe(gallery);
+  document.querySelector('nav a[href="#gallery"]').addEventListener('click', warmGallery);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) clearStandby();
+    else planNext();
+  });
+  connection?.addEventListener?.('change', () => {
+    if (economical()) clearStandby();
+  });
   let touch;
   reel.addEventListener('touchstart', e => {
     const point = e.touches[0];
@@ -372,5 +521,5 @@
     const dy = e.changedTouches[0].clientY - touch.clientY;
     if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2)) select(index - Math.sign(dx));
   });
-  auto.observe(clip);
+  auto.observe(gallery);
 })();

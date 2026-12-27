@@ -1,8 +1,8 @@
-// Source folder, title, credit, work, excerpt start in seconds, optional partial recording.
+// Source folder, title, credit, work, excerpt start in seconds, optional partial recording flag and badge.
 window.repertoire = [
   ['MinuteWaltz', 'Minute Waltz', 'Frédéric Chopin', 'Op. 64 No. 1', 0.133],
   ['Rondo', 'Rondo alla turca', 'Wolfgang Amadeus Mozart', 'K. 331 · III', 41.133],
-  ['FurElise', 'Für Elise', 'Ludwig van Beethoven', 'WoO 59', 0.9],
+  ['FurElise', 'Für Elise', 'Ludwig van Beethoven', 'WoO 59', 0.9, false, 'Zero-shot'],
   ['Lawrence', 'Merry Christmas, Mr. Lawrence', 'Ryuichi Sakamoto', '', 35.067],
   ['Impromptu', 'Fantaisie-Impromptu', 'Frédéric Chopin', 'Op. 66', 266.5],
   ['Spring', 'Spring', 'Antonio Vivaldi', 'The Four Seasons', 41.5],
@@ -27,10 +27,10 @@ window.repertoire = [
   ['Consolation', 'Consolation No. 3', 'Franz Liszt', '', 95.067],
   ['PianiCast_Adeline', 'Ballade pour Adeline', 'Paul de Senneville', '', 0.0, true],
   ['PianiCast_WaltzAMinor', 'Waltz in A minor', 'Frédéric Chopin', 'B. 150', 72.267],
-].map(([source, title, credit, label, start, partial = false]) => {
+].map(([source, title, credit, label, start, partial = false, badge = '']) => {
   const file = source.replace(/^(PianiCast|TraumPiano)_/, '').toLowerCase();
   return {
-    title, credit, label, start, partial,
+    title, credit, label, start, partial, badge,
     video: `assets/repertoire/${file}.mp4`,
     poster: `assets/repertoire/${file}.jpg`,
   };
@@ -40,7 +40,7 @@ window.repertoire = [
 // Metrics and the slow-motion case study are optional and belong to this piece alone.
 window.rlSessions = [
   {
-    piece: 'Minute Waltz',
+    id: 'minute-waltz', piece: 'Minute Waltz',
     composer: 'Frédéric Chopin',
     videos: Array.from({length: 31}, (_, i) => `assets/waltz-rl/R${String(i).padStart(2, '0')}.mp4`),
     poster: 'assets/waltz-rl/poster.jpg',
@@ -49,15 +49,36 @@ window.rlSessions = [
     duration: 30,
     start: 24,
     study: {
-      text: 'In round 00, the robot holds F3 across two notes in Minute Waltz. By round 30, it releases the key for 65 ms before striking it again.',
+      rounds: [0, 5, 30],
+      text: 'A 65 ms release separates two strikes on F3 that once sounded as one.',
       video: 'assets/waltz-rl/two-strikes.mp4',
       poster: 'assets/waltz-rl/film.jpg',
-      caption: 'At 0:25 in round 00, the robot also hits F♯3 by mistake. By round 05, the piano registers a 20 ms gap between the two F3 strikes. The close-ups show the same passage at 0.1× with freeze frames. The original audio plays at normal speed.',
       chapters: [
         {label: 'Play from start', at: 0},
         {label: 'First strike', at: 5.3},
         {label: 'Release', at: 8.1},
         {label: 'Final release', at: 11.4},
+      ],
+    },
+  },
+  {
+    id: 'winter-wind', piece: 'Winter Wind', composer: 'Frédéric Chopin · Op. 25 No. 11',
+    videos: Array.from({length: 6}, (_, i) => 'assets/winter-wind-rl/R0' + i + '.mp4'),
+    poster: 'assets/winter-wind-rl/poster.jpg',
+    metrics: window.winterWindData,
+    passageSeconds: 2,
+    duration: 60,
+    start: 38,
+    study: {
+      rounds: [0, 2, 5],
+      text: 'The right hand hits one, then two, then all three notes in a 0.2 s passage.',
+      video: 'assets/winter-wind-rl/right-hand.mp4',
+      poster: 'assets/winter-wind-rl/film.jpg',
+      chapters: [
+        {label: 'Play from start', at: 0},
+        {label: 'G5', at: 5.1},
+        {label: 'A6', at: 7.1},
+        {label: 'C6', at: 9.2},
       ],
     },
   },

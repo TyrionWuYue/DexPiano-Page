@@ -39,15 +39,25 @@
   let mode = '';
   let animation;
   let activeRow;
+  const passageRows = [];
+  const showRound = i => last <= 6 || i % 5 === 0 || i === last;
   const reference = () => $('baseline').value === 'first' ? 0 : Math.max(0, round - 1);
   const passage = () => Math.min(Math.floor(position / span), Math.ceil(duration / span) - 1);
   const held = () => mode === 'A' || mode === 'B';
+  const help = document.querySelector('.metric-help');
+  document.addEventListener('click', e => {
+    if (!help.contains(e.target)) help.open = false;
+  });
+  help.onkeydown = e => {
+    if (e.key === 'Escape') help.open = false;
+  };
 
   function indicate() {
-    $('status').textContent = (mode ? mode + ' · ' : '') + label(loaded) + ' · ' + range(passage());
+    const playback = held() ? mode + ' · ' + label(loaded) : '';
+    $('status').textContent = [playback, range(passage())].filter(Boolean).join(' · ');
     if (!data) return;
     if (activeRow) activeRow.classList.remove('current');
-    activeRow = $('heatmap').children[1 + passage()];
+    activeRow = passageRows[passage()];
     activeRow.classList.add('current');
     $('cell-info').textContent = activeRow.children[1 + loaded].title;
   }
@@ -139,14 +149,15 @@
     $('forward').disabled = round === last;
     $('ab').disabled = !round || mode === 'Tour';
     $('ab').textContent = held() ? 'Stop A/B' : 'Replay A/B';
-    $('sweep').textContent = mode === 'Tour' ? 'Stop tour' : 'Follow passage';
+    $('sweep').textContent = mode === 'Tour' ? 'Stop replay' : 'Play all rounds';
+    $('sweep').title = mode === 'Tour' ? 'Stop replay' : 'Replay these ' + span + ' seconds from R00 to ' + label(last);
     for (const el of document.querySelectorAll('[data-round]')) {
       el.setAttribute('aria-pressed', Number(el.dataset.round) === loaded);
     }
     if (!data) return;
     const a = data.rounds[ref], b = data.rounds[round];
-    $('score').textContent = pct(b.f1);
-    $('delta').textContent = round ? pp(b.f1 - a.f1) + ' vs. ' + label(ref) : 'Baseline';
+    $('score').textContent = (round ? pct(a.f1) + ' → ' : '') + pct(b.f1);
+    $('delta').textContent = round ? pp(b.f1 - a.f1) : 'Baseline';
     $('delta').className = b.f1 < a.f1 ? 'loss' : '';
     $('chart').style.setProperty('--played', 100 * (round + .5) / videos.length + '%');
     $('pair').textContent = round ? label(ref) + ' → ' + label(round) : 'Baseline';
@@ -164,10 +175,6 @@
   }
 
   function plot(rounds) {
-    const initial = rounds[0].f1, final = rounds[last].f1;
-    add($('finish'), 'small', 'Micro-F1');
-    add($('finish'), 'span', pct(initial) + ' → ' + pct(final));
-    add($('finish'), 'b', pp(final - initial));
     const low = Math.floor(Math.min(...rounds.map(r => r.f1)));
     const high = Math.max(low + 1, Math.ceil(Math.max(...rounds.map(r => r.f1))));
     [high, (high + low) / 2, low].forEach(n => add($('axis'), 'span', n + '%'));
@@ -176,7 +183,7 @@
       '<polyline points="' + points.join(' ') + '" vector-effect="non-scaling-stroke"/></svg>';
     $('chart').innerHTML = svg + svg;
     points.forEach((point, i) => {
-      const dot = button(label(i) + ' · ' + pct(rounds[i].f1), i % 5 ? '' : i, () => choose(i));
+      const dot = button(label(i) + ' · ' + pct(rounds[i].f1), showRound(i) ? i : '', () => choose(i));
       dot.style.setProperty('--y', point[1] + '%');
       dot.dataset.round = i;
       $('chart').append(dot);
@@ -187,26 +194,38 @@
     const map = $('heatmap');
     map.style.setProperty('--n', rounds.length);
     const improved = segments.filter(row => score(row[last]) > score(row[0])).length;
-    $('improved').textContent = improved + ' of ' + segments.length + ' improved from R00 to ' + label(last);
-    const header = add(map, 'div', '', 'map-row labels');
-    add(header, 'span', 'Time');
-    rounds.forEach((_, i) => {
-      const el = button('Select ' + label(i), num(i), () => choose(i));
-      el.dataset.round = i;
-      header.append(el);
-    });
-    add(header, 'span', 'R00 → ' + label(last));
-    add(header, 'span', 'Change');
+    $('improved').textContent = improved + '/' + segments.length + ' improved by ' + label(last);
+    const split = rounds.length <= 7 && segments.length > 16;
+    map.classList.toggle('split', split);
+    function newBlock() {
+      const block = add(map, 'div', '', 'map-block');
+      const header = add(block, 'div', '', 'map-row labels');
+      add(header, 'span', 'Time');
+      rounds.forEach((_, i) => {
+        const el = button('Select ' + label(i), num(i), () => choose(i));
+        el.dataset.round = i;
+        header.append(el);
+      });
+      add(header, 'span', 'R00 → ' + label(last));
+      add(header, 'span', 'Change');
+      return block;
+    }
+    let block = newBlock();
     const totals = rounds.map(r => [r.tp,r.fp,r.fn]);
     [...segments, totals].forEach((counts, j) => {
       const full = j === segments.length;
       const time = full ? 'Full' : range(j);
-      const row = add(map, 'div', '', 'map-row' + (full ? ' totals' : ''));
+      if (split && j === Math.ceil(segments.length / 2)) block = newBlock();
+      const row = add(block, 'div', '', 'map-row' + (full ? ' totals' : ''));
+      if (!full) passageRows.push(row);
       const start = full ? 0 : j * span;
       function jump(i) {
-        choose(i, start, true);
+        // Bring the player on screen before the off-screen pause observer runs.
         const deck = document.querySelector('.deck');
-        if (deck.getBoundingClientRect().top < 0) deck.scrollIntoView({block: 'center'});
+        if (deck.getBoundingClientRect().top < 0) {
+          deck.scrollIntoView({block: 'center', behavior: 'instant'});
+        }
+        choose(i, start, true);
       }
       row.append(button('Play ' + time, time, () => jump(round)));
       const first = score(counts[0]), final = score(counts[last]);
@@ -219,7 +238,7 @@
         el.onfocus = el.onpointerenter = () => { $('cell-info').textContent = info; };
         el.onblur = el.onpointerleave = indicate;
         el.style.setProperty('--amount', Math.min(100, Math.abs(delta) * 100 / 12) + '%');
-        el.style.setProperty('--ink', delta >= 0 ? '#007964' : '#df664a');
+        el.style.setProperty('--ink', delta >= 0 ? '#64daba' : '#fb8c79');
         row.append(el);
       });
       add(row,'span',pct(first) + ' → ' + pct(final));
@@ -227,7 +246,13 @@
     });
   }
 
-  function setStudy(study) {
+  $('case-link').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    film.currentTime = 0;
+    play(film);
+  });
+
+  function setStudy({ id, study }) {
     film.pause();
     film.muted = true;
     film.ontimeupdate = null;
@@ -239,8 +264,11 @@
       film.load();
       return;
     }
+    $('case-rounds').textContent = (study.rounds || []).map(label).join(' · ');
     $('case-copy').textContent = study.text;
-    $('case-caption').textContent = study.caption;
+    const anchor = id + '-case';
+    document.querySelector('.case-intro').id = anchor;
+    $('case-link').href = '#' + anchor;
     film.setAttribute('aria-label', piece + ' · ' + $('case-title').textContent);
     if (study.poster) film.poster = study.poster;
     film.src = study.video;
@@ -265,8 +293,13 @@
     mode = '';
     loaded = -1;
     activeRow = null;
+    passageRows.length = 0;
+    document.querySelector('.map-scroll').scrollLeft = 0;
+    for (const button of selector.children) {
+      button.setAttribute('aria-pressed', button.id === session.id);
+    }
     $('baseline').value = 'first';
-    for (const id of ['round', 'takes', 'finish', 'axis', 'chart', 'metrics', 'heatmap', 'cell-info', 'improved']) {
+    for (const id of ['round', 'takes', 'axis', 'chart', 'metrics', 'heatmap', 'cell-info', 'improved']) {
       $(id).replaceChildren();
     }
 
@@ -274,11 +307,11 @@
     last = videos.length - 1;
     if (session.poster) video.poster = session.poster;
     else video.removeAttribute('poster');
-    setStudy(session.study);
-    $('session-info').textContent = [session.composer, last + ' updates', duration + ' s per trial'].filter(Boolean).join(' · ');
+    setStudy(session);
+    $('session-info').textContent = last + ' updates · ' + duration + ' s per trial';
     videos.forEach((_, i) => {
       $('round').add(new Option('Round ' + num(i), i));
-      if (i % 5 === 0 || i === last) {
+      if (showRound(i)) {
         const btn = button('Play ' + label(i), label(i), () => choose(i, position, true));
         btn.dataset.round = i;
         $('takes').append(btn);
@@ -291,8 +324,6 @@
       data = null;
     }
     document.querySelectorAll('.measured').forEach(el => { el.hidden = !data; });
-    document.querySelector('.instruction').textContent =
-      'Switch rounds at the same instant or use Follow passage to replay a ' + span + '-second passage through all ' + last + ' updates.';
     if (data) {
       plot(data.rounds);
       heatmap(data);
@@ -300,8 +331,26 @@
     choose(last, session.start ?? 0, false);
   }
 
-  sessions.forEach((s, i) => selector.add(new Option(s.piece, i)));
-  selector.onchange = () => selectSession(sessions[selector.selectedIndex]);
-  selectSession(sessions[selector.selectedIndex]);
+  for (const session of sessions) {
+    const item = button(session.piece, session.piece, () => {
+      if (item.getAttribute('aria-pressed') === 'true') return;
+      selectSession(session);
+      history.replaceState(history.state, '', '#' + session.id);
+    });
+    item.id = session.id;
+    if (session.composer) item.title += ' · ' + session.composer;
+    item.setAttribute('aria-controls', 'round-report case-study');
+    selector.append(item);
+  }
+  const linkedSession = () => sessions.find(s =>
+    location.hash === '#' + s.id || location.hash === '#' + s.id + '-case');
+  selectSession(linkedSession() || sessions[0]);
+  window.addEventListener('hashchange', () => {
+    const target = linkedSession();
+    if (target && target.piece !== piece) {
+      selectSession(target);
+      if (location.hash.endsWith('-case')) $('case-study').scrollIntoView();
+    }
+  });
   new ResizeObserver(revealColumn).observe(document.querySelector('.map-scroll'));
 })();
