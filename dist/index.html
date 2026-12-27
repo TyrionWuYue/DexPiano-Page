@@ -131,42 +131,45 @@
     <section id="performances" aria-labelledby="repertoire-title">
       <div class="wrap section-head" id="gallery">
         <h2 id="repertoire-title"><span>Zero-shot</span> performances</h2>
-        <div class="browse">
-          <label class="piece-picker">
-            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>
-            <span id="position"></span>
-            <select id="choose-piece" aria-label="Choose a piece"></select>
-          </label>
-          <button class="circle prev" aria-label="Previous clip"><svg><use href="#arrow"/></svg></button>
-          <button class="circle next" aria-label="Next clip"><svg><use href="#arrow"/></svg></button>
-        </div>
         <p id="gallery-description">One simulation-trained policy plays all <span id="piece-count"></span> pieces without fine-tuning on hardware.</p>
       </div>
-      <div class="reel" data-view="front" aria-roledescription="carousel" role="group" aria-labelledby="repertoire-title" aria-describedby="gallery-description">
-        <button class="side prev" aria-label="Previous clip"><img alt=""></button>
-        <div class="gallery-player">
-          <video id="clip" playsinline controls muted preload="none" disablepictureinpicture></video>
-          <button id="swap-camera" type="button" aria-controls="clip" aria-label="Switch to side view" title="Switch to side view">
-            <img alt="">
-            <canvas width="540" height="265" aria-hidden="true"></canvas>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>
-          </button>
+      <div class="concert wrap">
+        <div class="reel" data-view="front">
+          <div class="gallery-player">
+            <video id="clip" playsinline controls muted preload="none" disablepictureinpicture></video>
+            <button id="swap-camera" type="button" aria-controls="clip" aria-label="Switch to side view" title="Switch to side view">
+              <img alt="">
+              <canvas width="540" height="265" aria-hidden="true"></canvas>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>
+            </button>
+          </div>
+          <div class="gallery-meta">
+            <div class="views" role="group" aria-label="Camera view">
+              <svg aria-hidden="true"><use href="#camera"/></svg>
+              <button data-view="front" aria-pressed="true" aria-controls="clip">Front</button>
+              <button data-view="side" aria-pressed="false" aria-controls="clip">Side</button>
+            </div>
+            <div class="browse">
+              <button class="prev" aria-label="Previous piece"><svg><use href="#arrow"/></svg></button>
+              <span id="position" aria-live="polite" aria-atomic="true"></span>
+              <button class="next" aria-label="Next piece"><svg><use href="#arrow"/></svg></button>
+            </div>
+            <button type="button" id="continuous" role="switch" aria-checked="true" aria-label="Autoplay next">Autoplay next</button>
+          </div>
         </div>
-        <button class="side next" aria-label="Next clip"><img alt=""></button>
+        <div class="program">
+          <div class="index-heading">
+            <h3 id="index-title">Repertoire</h3>
+            <input id="query" type="search" aria-label="Search by piece or composer" placeholder="Piece or composer" aria-controls="playlist" hidden>
+            <button id="lookup" aria-label="Search repertoire" aria-expanded="false" aria-controls="query">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+              <svg aria-hidden="true"><use href="#x"/></svg>
+            </button>
+          </div>
+          <div class="playlist" id="playlist" role="group" aria-label="Choose a piece"></div>
+          <p id="empty" role="status" hidden>No matching pieces</p>
+        </div>
       </div>
-      <div class="gallery-meta wrap">
-        <div class="caption" aria-live="polite" aria-atomic="true">
-          <h3 id="piece"></h3>
-          <p id="credit"></p>
-        </div>
-        <div class="views" role="group" aria-label="Camera view">
-          <svg aria-hidden="true"><use href="#camera"/></svg>
-          <button data-view="front" aria-pressed="true" aria-controls="clip">Front</button>
-          <button data-view="side" aria-pressed="false" aria-controls="clip">Side</button>
-        </div>
-        <button type="button" id="continuous" role="switch" aria-checked="true">Autoplay next</button>
-      </div>
-      <div class="playlist wrap" aria-label="Choose a clip" role="group"></div>
     </section>
 
     <section id="learning" aria-labelledby="rl-title">

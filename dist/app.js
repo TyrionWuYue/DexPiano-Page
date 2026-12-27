@@ -174,7 +174,6 @@
   const list = window.repertoire;
   const playlist = document.querySelector('.playlist');
   const reel = document.querySelector('.reel');
-  const chooser = $('choose-piece');
   const numberOf = n => String(n).padStart(2, '0');
   $('piece-count').textContent = list.length;
   let index = 0;
@@ -217,7 +216,6 @@
   }
   for (const button of views) button.onclick = () => showCamera(button.dataset.view);
   swap.onclick = () => showCamera(reel.dataset.view === 'front' ? 'side' : 'front');
-  chooser.onchange = () => select(chooser.selectedIndex);
 
   const continuous = $('continuous');
   function setContinuous(on) {
@@ -226,14 +224,65 @@
   setContinuous(motion.matches);
   continuous.onclick = () => setContinuous(continuous.getAttribute('aria-checked') !== 'true');
 
-  function centerThumbnail() {
-    const current = playlist.children[index];
-    playlist.scrollTo({
-      left: current.offsetLeft - (playlist.clientWidth - current.offsetWidth) / 2,
-      behavior: motion.matches ? 'smooth' : 'instant',
-    });
+  const query = $('query');
+  const lookup = $('lookup');
+  const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const terms = list.map(entry => normalize([entry.title, entry.credit, entry.label].join(' ')));
+
+  function centerPiece() {
+    const row = playlist.children[index];
+    if (!row || row.hidden) return;
+    const height = row.getBoundingClientRect().height;
+    const before = Math.floor((Math.round(playlist.clientHeight / height) - 1) / 2);
+    playlist.scrollTop = row.offsetTop - before * height;
   }
+  function filterPieces() {
+    const term = normalize(query.value.trim());
+    [...playlist.children].forEach((row, i) => { row.hidden = !terms[i].includes(term); });
+    $('empty').hidden = !!playlist.querySelector('button:not([hidden])');
+    playlist.scrollTop = 0;
+  }
+  function search(open) {
+    query.hidden = !open;
+    $('index-title').hidden = open;
+    lookup.setAttribute('aria-expanded', open);
+    lookup.setAttribute('aria-label', open ? 'Close search' : 'Search repertoire');
+    if (open) {
+      query.focus();
+    } else {
+      query.value = '';
+      filterPieces();
+      centerPiece();
+      lookup.focus({ preventScroll: true });
+    }
+  }
+  lookup.onclick = () => search(query.hidden);
+  query.oninput = filterPieces;
+  query.onkeydown = event => {
+    if (event.isComposing) return;
+    const first = playlist.querySelector('button:not([hidden])');
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      first?.click();
+    }
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+  document.querySelector('.program').onkeydown = event => {
+    if (event.key === 'Escape' && !query.hidden) {
+      event.preventDefault();
+      search(false);
+    }
+  };
+
   const item = i => list[(i + list.length) % list.length];
+  const previous = document.querySelector('.browse .prev');
+  const next = document.querySelector('.browse .next');
+  previous.onclick = () => select(index - 1);
+  next.onclick = () => select(index + 1);
+
   function select(i, start = true) {
     index = (i + list.length) % list.length;
     const entry = list[index];
@@ -242,45 +291,47 @@
     clip.poster = entry.poster;
     clip.src = entry.video;
     clip.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
-    chooser.selectedIndex = index;
     $('position').textContent = numberOf(index + 1) + ' / ' + numberOf(list.length);
-    $('piece').textContent = entry.title;
-    $('credit').textContent = [entry.credit, entry.label].filter(Boolean).join(' · ');
-    for (const [direction, step] of [['prev', -1], ['next', 1]]) {
-      const other = item(index + step);
-      document.querySelector('.side.' + direction + ' img').src = other.poster;
-      for (const button of document.querySelectorAll('.' + direction)) {
-        button.onclick = () => select(index + step);
-        button.title = [other.title, other.label].filter(Boolean).join(' · ');
-      }
-    }
-    [...playlist.children].forEach((b, n) => b.setAttribute('aria-pressed', n === index));
-    centerThumbnail();
+    $('position').setAttribute('aria-label', entry.title + ', ' + (index + 1) + ' of ' + list.length);
+    previous.title = item(index - 1).title;
+    next.title = item(index + 1).title;
+    [...playlist.children].forEach((row, i) => row.setAttribute('aria-pressed', i === index));
+    playlist.style.setProperty('--progress', '0%');
+    if (query.hidden) centerPiece();
     if (start) play(clip);
   }
   list.forEach((entry, i) => {
-    chooser.add(new Option(numberOf(i + 1) + '  ' + entry.title + ' — ' + entry.credit, i));
     const button = document.createElement('button');
-    button.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
     button.title = [entry.title, entry.credit, entry.label].filter(Boolean).join(' · ');
-    const thumb = document.createElement('img');
-    thumb.loading = 'lazy';
-    thumb.alt = '';
-    thumb.src = entry.poster;
+    button.setAttribute('aria-label', button.title);
+    button.setAttribute('aria-controls', 'clip');
     const title = document.createElement('strong');
     title.textContent = entry.title;
     const subtitle = document.createElement('span');
     subtitle.textContent = entry.credit;
+    subtitle.className = 'composer';
     const number = document.createElement('small');
     number.textContent = numberOf(i + 1);
-    button.append(thumb, number, title, subtitle);
-    button.onclick = () => select(i);
+    const meter = document.createElement('span');
+    meter.className = 'meter';
+    meter.setAttribute('aria-hidden', 'true');
+    for (let bar = 0; bar < 4; bar++) meter.append(document.createElement('i'));
+    button.append(number, meter, title, subtitle);
+    button.onclick = () => {
+      select(i);
+      if (!query.hidden) search(false);
+    };
     button.onkeydown = event => {
-      const dest = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: list.length - 1 }[event.key];
+      const rows = [...playlist.querySelectorAll('button:not([hidden])')];
+      const pos = rows.indexOf(button);
+      const dest = { ArrowUp: pos - 1, ArrowLeft: pos - 1, ArrowDown: pos + 1,
+        ArrowRight: pos + 1, Home: 0, End: rows.length - 1 }[event.key];
       if (dest === undefined) return;
       event.preventDefault();
-      select(dest);
-      playlist.children[index].focus({ preventScroll: true });
+      const target = rows[(dest + rows.length) % rows.length];
+      target.focus({ preventScroll: true });
+      select([...playlist.children].indexOf(target));
+      if (!query.hidden) centerPiece();
     };
     playlist.append(button);
   });
@@ -293,7 +344,20 @@
     return;
   }
   select(0, false);
-  new ResizeObserver(centerThumbnail).observe(playlist);
+  // Keep whole rows visible as the adjacent video changes size.
+  new ResizeObserver(() => {
+    const rows = Math.max(2, Math.round(playlist.clientHeight / (innerWidth < 950 ? 62 : 72)));
+    playlist.style.setProperty('--rows', rows);
+    centerPiece();
+  }).observe(playlist);
+  clip.addEventListener('timeupdate', () => {
+    const progress = clip.duration ? 100 * clip.currentTime / clip.duration : 0;
+    playlist.style.setProperty('--progress', progress + '%');
+  });
+  clip.addEventListener('playing', () => playlist.classList.add('playing'));
+  for (const event of ['pause', 'waiting', 'emptied']) {
+    clip.addEventListener(event, () => playlist.classList.remove('playing'));
+  }
   clip.onended = () => {
     if (continuous.getAttribute('aria-checked') === 'true') select(index + 1);
   };
