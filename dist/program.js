@@ -1,11 +1,43 @@
-// Playlist order is playback order. Each clip plays to its actual end.
-window.repertoire = [1, 2, 3].map(n => ({
-  title: 'Minute Waltz',
-  credit: 'Frédéric Chopin · Op. 64 No. 1',
-  label: ['0:00 – 0:30', '0:30 – 1:00', '1:00 – 1:30'][n - 1],
-  video: `assets/repertoire/passage-${n}.mp4`,
-  poster: `assets/repertoire/passage-${n}.jpg`,
-}));
+// Published excerpts are self-contained. Point fullBase at the hosted recordings when available.
+const fullBase = ['localhost', '127.0.0.1', ''].includes(window.location?.hostname) ? 'assets/full/' : '';
+// Source folder, title, credit, work, excerpt start in seconds, optional partial recording.
+window.repertoire = [
+  ['MinuteWaltz', 'Minute Waltz', 'Frédéric Chopin', 'Op. 64 No. 1', 0.133],
+  ['Rondo', 'Rondo alla turca', 'Wolfgang Amadeus Mozart', 'K. 331 · III', 41.133],
+  ['FurElise', 'Für Elise', 'Ludwig van Beethoven', 'WoO 59', 0.9],
+  ['Lawrence', 'Merry Christmas, Mr. Lawrence', 'Ryuichi Sakamoto', '', 35.067],
+  ['Impromptu', 'Fantaisie-Impromptu', 'Frédéric Chopin', 'Op. 66', 266.5],
+  ['Spring', 'Spring', 'Antonio Vivaldi', 'The Four Seasons', 41.5],
+  ['PianiCast_Summer', 'Summer', 'Joe Hisaishi', '', 32.867],
+  ['Waltz2', 'Waltz in C-sharp minor', 'Frédéric Chopin', 'Op. 64 No. 2', 28.9],
+  ['PianiCast_PreludeBWV846', 'Prelude in C major', 'Johann Sebastian Bach', 'BWV 846', 0.8],
+  ['Reverie', 'Rêverie', 'Claude Debussy', '', 220.4],
+  ['PianiCast_GameOfThrones', 'Game of Thrones', 'Ramin Djawadi', 'Main theme', 1.1],
+  ['Ballade', 'Ballade No. 1 in G minor', 'Frédéric Chopin', 'Op. 23', 47.267],
+  ['Sonata', 'Piano Sonata No. 16', 'Wolfgang Amadeus Mozart', 'K. 545 · I', 134.267],
+  ['Gymnopedie', 'Gymnopédie No. 1', 'Erik Satie', '', 149.067],
+  ['PianiCast_LuvLetter', 'Luv Letter', 'DJ Okawari', '', 85.267],
+  ['WinterWind', 'Winter Wind', 'Frédéric Chopin', 'Étude, Op. 25 No. 11', 153.267],
+  ['TraumPiano_Intermezzo', 'Intermezzo in A major', 'Johannes Brahms', 'Op. 118 No. 2', 116.333],
+  ['PianiCast_Concerto1', 'Piano Concerto No. 1', 'Pyotr Ilyich Tchaikovsky', 'Opening', 28.1],
+  ['Nocturne', 'Nocturne in C-sharp minor', 'Frédéric Chopin', 'No. 20', 71.067, true],
+  ['PianiCast_GracefulGhost', 'Graceful Ghost', 'William Bolcom', 'George Winston version', 20.733],
+  ['Reflets', 'Reflets dans l’eau', 'Claude Debussy', 'Images, Book I', 188.867],
+  ['Moonlight2', 'Moonlight Sonata', 'Ludwig van Beethoven', 'Op. 27 No. 2 · II', 69.8],
+  ['PianiCast_BachGMinor', 'Bach in G minor', 'Luo Ni', '', 1.067],
+  ['Prelude28_4', 'Prelude in E minor', 'Frédéric Chopin', 'Op. 28 No. 4', 2.267],
+  ['Consolation', 'Consolation No. 3', 'Franz Liszt', '', 95.067],
+  ['PianiCast_Adeline', 'Ballade pour Adeline', 'Paul de Senneville', '', 0.0, true],
+  ['PianiCast_WaltzAMinor', 'Waltz in A minor', 'Frédéric Chopin', 'B. 150', 72.267],
+].map(([source, title, credit, label, start, partial = false]) => {
+  const file = source.replace(/^(PianiCast|TraumPiano)_/, '').toLowerCase();
+  return {
+    title, credit, label, start, partial,
+    video: `assets/repertoire/${file}.mp4`,
+    poster: `assets/repertoire/${file}.jpg`,
+    full: source === 'MinuteWaltz' ? 'assets/minute-waltz.mp4' : fullBase && `${fullBase}${source}/merge.mp4`,
+  };
+});
 
 // One entry per hardware session. Keep the recordings in round order, starting at R00.
 // Metrics and the slow-motion case study are optional and belong to this piece alone.

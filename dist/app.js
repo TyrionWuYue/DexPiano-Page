@@ -5,6 +5,7 @@
   const feature = $('feature');
   const clip = $('clip');
   const theater = $('theater');
+  const recording = $('recording');
   const camera = document.querySelector('.camera');
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
@@ -41,7 +42,7 @@
     }
   }
   const auto = new IntersectionObserver(entries => {
-    if (theater.open) return;
+    if (theater.open || recording.open) return;
     for (const entry of entries) {
       const target = entry.target === camera ? feature : entry.target;
       visible.set(target, entry.intersectionRatio);
@@ -174,7 +175,51 @@
   const list = window.repertoire;
   const playlist = document.querySelector('.playlist');
   const reel = document.querySelector('.reel');
+  const chooser = $('choose-piece');
+  const numberOf = n => String(n).padStart(2, '0');
+  $('piece-count').textContent = list.length;
   let index = 0;
+
+  // Crop the opposite camera from the same decoded frame. Never seek or start a second player.
+  const views = document.querySelectorAll('.views button');
+  const swap = $('swap-camera');
+  const preview = swap.querySelector('canvas');
+  const previewContext = preview.getContext('2d');
+  function drawPreview() {
+    if (clip.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    const height = clip.videoWidth * preview.height / preview.width;
+    const y = reel.dataset.view === 'front' ? 0 : clip.videoHeight - height;
+    previewContext.drawImage(clip, 0, y, clip.videoWidth, height, 0, 0, preview.width, preview.height);
+  }
+  if (clip.requestVideoFrameCallback) {
+    function onFrame() {
+      drawPreview();
+      clip.requestVideoFrameCallback(onFrame);
+    }
+    clip.requestVideoFrameCallback(onFrame);
+  } else {
+    let animation;
+    function onFrame() {
+      drawPreview();
+      animation = requestAnimationFrame(onFrame);
+    }
+    clip.addEventListener('play', onFrame);
+    clip.addEventListener('pause', () => cancelAnimationFrame(animation));
+  }
+  clip.addEventListener('loadeddata', drawPreview);
+  clip.addEventListener('seeked', drawPreview);
+
+  function showCamera(view) {
+    reel.dataset.view = view;
+    for (const button of views) button.setAttribute('aria-pressed', button.dataset.view === view);
+    swap.title = view === 'front' ? 'Switch to side view' : 'Switch to front view';
+    swap.setAttribute('aria-label', swap.title);
+    drawPreview();
+  }
+  for (const button of views) button.onclick = () => showCamera(button.dataset.view);
+  swap.onclick = () => showCamera(reel.dataset.view === 'front' ? 'side' : 'front');
+  chooser.onchange = () => select(chooser.selectedIndex);
+
   const continuous = $('continuous');
   function setContinuous(on) {
     continuous.setAttribute('aria-checked', String(on));
@@ -193,10 +238,15 @@
   function select(i, start = true) {
     index = (i + list.length) % list.length;
     const entry = list[index];
+    $('open-recording').hidden = !entry.full;
+    $('open-recording').querySelector('span').textContent = entry.partial ? 'Partial take' : 'Full video';
+    previewContext.clearRect(0, 0, preview.width, preview.height);
+    swap.querySelector('img').src = entry.poster;
     clip.poster = entry.poster;
     clip.src = entry.video;
     clip.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
-    $('position').textContent = [index + 1, list.length].map(n => String(n).padStart(2, '0')).join(' / ');
+    chooser.selectedIndex = index;
+    $('position').textContent = numberOf(index + 1) + ' / ' + numberOf(list.length);
     $('piece').textContent = entry.title;
     $('credit').textContent = [entry.credit, entry.label].filter(Boolean).join(' · ');
     for (const [direction, step] of [['prev', -1], ['next', 1]]) {
@@ -212,6 +262,7 @@
     if (start) play(clip);
   }
   list.forEach((entry, i) => {
+    chooser.add(new Option(numberOf(i + 1) + '  ' + entry.title + ' — ' + entry.credit, i));
     const button = document.createElement('button');
     button.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
     button.title = [entry.title, entry.credit, entry.label].filter(Boolean).join(' · ');
@@ -222,9 +273,9 @@
     const title = document.createElement('strong');
     title.textContent = entry.title;
     const subtitle = document.createElement('span');
-    subtitle.textContent = entry.label || entry.credit || '';
+    subtitle.textContent = entry.credit;
     const number = document.createElement('small');
-    number.textContent = String(i + 1).padStart(2, '0');
+    number.textContent = numberOf(i + 1);
     button.append(thumb, number, title, subtitle);
     button.onclick = () => select(i);
     button.onkeydown = event => {
@@ -244,6 +295,35 @@
     document.querySelector('.skip').textContent = 'Skip to RL demo';
     return;
   }
+  // The full recording loads only on demand. Keep the excerpt buffered at its exact position.
+  const full = $('full-clip');
+  let resumeClip, wasMuted;
+  $('open-recording').onclick = () => {
+    const entry = list[index];
+    resumeClip = !clip.paused;
+    wasMuted = clip.muted;
+    clip.pause();
+    $('recording-title').textContent = entry.title;
+    $('recording-note').textContent = entry.partial
+      ? 'This recording ends at a protective stop.'
+      : 'Gallery excerpt starts at ' + clock(entry.start) + '.';
+    full.src = entry.full;
+    full.muted = false;
+    recording.showModal();
+    play(full);
+  };
+  $('close-recording').onclick = () => recording.close();
+  recording.onclick = event => { if (event.target === recording) recording.close(); };
+  full.onerror = () => {
+    $('recording-note').textContent = 'Recording unavailable. Close to return to the excerpt.';
+  };
+  recording.onclose = () => {
+    full.pause();
+    clip.muted = wasMuted || full.muted;
+    full.removeAttribute('src');
+    full.load();
+    if (resumeClip) play(clip);
+  };
   select(0, false);
   new ResizeObserver(centerThumbnail).observe(playlist);
   clip.onended = () => {
@@ -252,7 +332,7 @@
   let touch;
   reel.addEventListener('touchstart', e => {
     const point = e.touches[0];
-    touch = point.clientY < clip.getBoundingClientRect().bottom - 52 ? point : null;
+    touch = e.target === clip && point.clientY < clip.getBoundingClientRect().bottom - 52 ? point : null;
   }, {passive: true});
   reel.addEventListener('touchend', e => {
     if (!touch || list.length < 2) return;

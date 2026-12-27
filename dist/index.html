@@ -132,15 +132,26 @@
       <div class="wrap section-head" id="gallery">
         <h2 id="repertoire-title"><span>Zero-shot</span> performances</h2>
         <div class="browse">
-          <span id="position"></span>
+          <label class="piece-picker">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5"/></svg>
+            <span id="position"></span>
+            <select id="choose-piece" aria-label="Choose a piece"></select>
+          </label>
           <button class="circle prev" aria-label="Previous clip"><svg><use href="#arrow"/></svg></button>
           <button class="circle next" aria-label="Next clip"><svg><use href="#arrow"/></svg></button>
         </div>
-        <p id="gallery-description">Every clip uses the same simulation-trained policy, with no piece-specific fine-tuning on hardware.</p>
+        <p id="gallery-description">One simulation-trained policy plays all <span id="piece-count"></span> pieces without fine-tuning on hardware.</p>
       </div>
-      <div class="reel" aria-roledescription="carousel" role="group" aria-labelledby="repertoire-title" aria-describedby="gallery-description">
+      <div class="reel" data-view="front" aria-roledescription="carousel" role="group" aria-labelledby="repertoire-title" aria-describedby="gallery-description">
         <button class="side prev" aria-label="Previous clip"><img alt=""></button>
-        <video id="clip" playsinline controls muted preload="none"></video>
+        <div class="gallery-player">
+          <video id="clip" playsinline controls muted preload="none" disablepictureinpicture></video>
+          <button id="swap-camera" type="button" aria-controls="clip" aria-label="Switch to side view" title="Switch to side view">
+            <img alt="">
+            <canvas width="540" height="265" aria-hidden="true"></canvas>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>
+          </button>
+        </div>
         <button class="side next" aria-label="Next clip"><img alt=""></button>
       </div>
       <div class="gallery-meta wrap">
@@ -148,8 +159,22 @@
           <h3 id="piece"></h3>
           <p id="credit"></p>
         </div>
-        <button type="button" id="continuous" role="switch" aria-checked="true">Autoplay next</button>
+        <div class="views" role="group" aria-label="Camera view">
+          <svg aria-hidden="true"><use href="#camera"/></svg>
+          <button data-view="front" aria-pressed="true" aria-controls="clip">Front</button>
+          <button data-view="side" aria-pressed="false" aria-controls="clip">Side</button>
+        </div>
+        <div class="gallery-actions">
+          <button id="open-recording" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#play"/></svg><span>Full video</span></button>
+          <button type="button" id="continuous" role="switch" aria-checked="true">Autoplay next</button>
+        </div>
       </div>
+      <dialog id="recording" aria-labelledby="recording-title">
+        <button class="circle" id="close-recording" aria-label="Close recording" autofocus><svg><use href="#x"/></svg></button>
+        <h3 id="recording-title"></h3>
+        <video id="full-clip" playsinline controls preload="none"></video>
+        <p id="recording-note"></p>
+      </dialog>
       <div class="playlist wrap" aria-label="Choose a clip" role="group"></div>
     </section>
 

@@ -8,3 +8,6 @@ __pycache__/
 
 # Local-only hardware metrics from the archived trials.
 /dist/rounds.js
+
+# Local full-length recordings are not part of GitHub Pages.
+/dist/assets/full/
