@@ -18,6 +18,7 @@
   <script defer src="program.js"></script>
   <script defer src="waveform.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="round-loop.js"></script>
   <script defer src="learning.js"></script>
   <script defer src="retargeting.js"></script>
 </head>
@@ -188,6 +189,23 @@
       <div class="wrap">
         <div class="rl-heading" id="results">
           <h2 id="rl-title"><span>Real-World</span> RL</h2>
+          <div id="ww-demo" data-step="1">
+            <div class="ww-nav" aria-hidden="true">
+              <div><small>01</small>Play<span> in closed loop</span></div>
+              <div><small>02</small><span>Adapt the world model</span><b>Adapt WM</b></div>
+              <div><small>03</small>Update<span> the</span> Actor</div>
+            </div>
+            <div class="ww-picture">
+              <video id="round-loop" playsinline muted loop disablepictureinpicture preload="none" aria-label="Winter Wind. The robot misses E5. The world model learns to predict the miss from recorded commands. The updated world model is frozen. Starting from a measured state, it imagines 16 steps. The blue path tracks the predicted thumb. The gold path traces the E5 error back through that same imagined rollout to guide the Actor update. The two paths start together. At 100 milliseconds before the target note, the predicted thumb in round five (blue) is already lower than in round zero (coral). Replaying recorded actions in the updated model gives a predicted E5 probability of 10 percent for round zero and 88 percent for round five. Round five plays E5 on hardware.">
+                <source media="(max-width:760px)" src="assets/winter-wind-rl/loop-mobile.mp4" type="video/mp4">
+                <source src="assets/winter-wind-rl/loop.mp4" type="video/mp4">
+              </video>
+              <div class="ww-legends"><div></div><div></div></div>
+              <div class="ww-mark" data-dot="0"></div><div class="ww-mark" data-dot="1"></div>
+              <div class="ww-notice"></div>
+            </div>
+            <div class="ww-info"><div class="ww-state"></div><div class="ww-caption"></div></div>
+          </div>
           <ol class="cycle" aria-label="One round of model-based RL">
             <li>
               <h3>Play in closed loop</h3>

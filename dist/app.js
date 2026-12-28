@@ -187,6 +187,7 @@
     if (mayPrefetch()) feature.preload = 'auto';
     auto.observe(camera);
   }
+  auto.observe($('round-loop'));
   auto.observe($('film'));
   auto.observe($('mapping-video'));
   // A newly selected piece has its own film, even when the previous one was paused.
