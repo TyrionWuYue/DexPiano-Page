@@ -188,6 +188,7 @@
     auto.observe(camera);
   }
   auto.observe($('film'));
+  auto.observe($('mapping-video'));
   // A newly selected piece has its own film, even when the previous one was paused.
   $('film').addEventListener('emptied', () => pausedByUser.delete($('film')));
   const trial = $('trial');

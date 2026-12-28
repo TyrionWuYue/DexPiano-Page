@@ -21,6 +21,7 @@
 - `#rounds` 默认展示 `#minute-waltz`。R00 为基线，R01 至 R30 对应更新后的演奏。每轮取前 30 秒，使用摄像机音频与实测 MIDI 起音核对。交互区按选中时间窗对比首轮或前一轮，Play all rounds 从基线起依次播放同一段。两秒一行的热力图始终相对 R00，变化以百分点计。论文的三场平均与此处的单场结果分开报告。
 - `dist/program.js` 的每个会话中 videos 数组顺序必须对应真实轮次。更换时核实录像、曲目、时长、评分来源和时钟，勿混合不同场次。`#passages` 指向分段热力图。公开数据 `dist/assets/waltz-rl/metrics.js` 从同场真机原始记录按 60 Hz、每 120 步汇总 88 键的 TP、FP、FN，逐轮与实测日志核对后发布。旧本地文件 `dist/rounds.js` 不加载、不提交。其他曲目可省略指标，页面会隐藏对应图表。
 - `window.roundData.rounds` 中每轮的 f1、precision、cov（召回率）使用百分数，tp、fp、fn 为键帧计数。segments 依次按两秒时段、轮次排列，每格为 [TP, FP, FN]。全程指标使用原始计数计算。
+- `#retargeting` 位于真机 RL 之后。人手与 Sharpa 上的相同颜色表示相互对应的手指。悬停或轻触任一侧的手指可单独查看映射。演示沿用全页的可见性与减少动态效果设置，静音循环，无播放控件。`dist/assets/retargeting/` 中的 mapped.mp4 将上色与原色双屏上下拼接，fingers.json 保存同步的手指轮廓与指尖投影，opening.webp 提供静态预览。三者需配套更新。
 - `dist/fonts/` 内含 DM Sans 和 OFL 许可。站点统计仅在正式域名加载。
 
 ## 发布

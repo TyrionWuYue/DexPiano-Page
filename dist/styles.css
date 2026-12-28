@@ -328,6 +328,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .results small { font-size: 13px }
 }
 @media (max-width: 380px) {
+  header .brand { font-size: 0; gap: 0 }
   #continuous { font-size: 0; gap: 0; min-width: 44px }
   .browse { gap: 5px }
 }
@@ -582,4 +583,47 @@ select { padding: 7px 8px; border: 0; border-radius: 7px; background: #252a31; c
   .score-values strong { font-size: 21px }
   .plot { margin-top: 20px }
   #status { order: 3; width: 100%; text-align: center }
+}
+
+/* Human-to-robot retargeting */
+#retargeting { border-top: 1px solid var(--border); padding: clamp(32px,3.5vw,54px) 0 clamp(36px,4vw,64px) }
+#retargeting-title { margin-bottom: clamp(22px,2.3vw,34px) }
+#retargeting-title span { color: var(--blue) }
+.mapping-pair { position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+.mapping-pair figcaption { display: flex; align-items: baseline; gap: 10px; font-size: clamp(18px,1.52vw,23px); font-weight: 550; letter-spacing: -.03em; padding-bottom: 13px }
+.mapping-pair small { font-size: 14px; font-weight: 400; letter-spacing: -.01em; color: var(--muted) }
+.mapping-pair canvas { display: block; width: 100%; height: auto; aspect-ratio: 1120/464; background: #030405 left / 200% 100% no-repeat; border-radius: 12px; touch-action: pan-y; cursor: crosshair }
+.mapping-pair figure + figure canvas { background-position: right }
+.mapping-pair.near canvas { background-image: url(assets/retargeting/opening.webp) }
+/* The shared decoder occupies the visible area for the site's playback observer. */
+#mapping-video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none }
+.mapping-hint {
+  display: flex; align-items: center; gap: 7px; color: var(--blue); font-size: 15px;
+  font-weight: 550; letter-spacing: -.015em; line-height: 1.3; visibility: hidden;
+}
+.mapping-hint.ready { visibility: visible }
+.mapping-hint svg { width: 20px; height: 20px; flex: none }
+@media (prefers-reduced-motion: no-preference) {
+  .mapping-hint.demo svg { animation: mapping-tap .65s ease-in-out 2 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapping-hint { display: none }
+}
+@keyframes mapping-tap {
+  50% { transform: translateY(-2px) scale(1.2) }
+}
+@media (min-width: 1201px) {
+  .mapping-hint { position: absolute; right: 0; top: clamp(4px,.5vw,7px) }
+}
+@media (max-width: 1200px) {
+  #retargeting-title { margin-bottom: 12px }
+  .mapping-hint { grid-column: 1 / -1; margin-bottom: 4px; font-size: 14px }
+}
+@media (max-width: 720px) {
+  .mapping-pair { grid-template-columns: minmax(0,1fr); gap: 18px }
+  .mapping-pair figcaption { font-size: 17px; padding-bottom: 7px }
+  .mapping-pair small { font-size: 12px }
+}
+@media (max-width: 360px) {
+  .mapping-hint { font-size: 13px; gap: 5px }
 }
