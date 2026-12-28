@@ -10,7 +10,8 @@
 
 - 主片 `dist/assets/minute-waltz.mp4` 保留 1080 × 1080 上下双机位和原音轨。首屏通过 CSS 选取机位，优先尝试有声播放，浏览器不允许时静音播放并提示点击开声。各播放器互斥发声。Full video 从头播放完整画面，展开按钮保留时间。更换主片时需检查画幅、封面及 `waveform.js` 中按时长均分的 480 个 RMS 采样点。
 - 画廊入口为 `#gallery`。`dist/program.js` 的 `window.repertoire` 按轮播顺序设置原片目录、曲名、署名、作品信息、选段起点（秒）及可选的未完成标记。每首对应 `dist/assets/repertoire/` 内的 60 秒 MP4 及方形 JPG，均为上侧面、下正面，共用一条录音。默认正面为主、侧面在右上角的小窗中实时显示。点小窗或 Front、Side 互换视角，保留播放时间和音轨。画廊仅提供选段，不加载原片。Repertoire 节目单支持按曲名、作曲家和作品编号搜索，按 Enter 选中首条匹配，Esc 关闭搜索。可用方向键选曲、左右滑动视频换曲或开启 Autoplay next。
-- 摘要下方的 teaser 来自论文草稿图 1。主片与实拍 RL 演示来自不同录像。
+- `#world-model` 说明世界模型的前向预测和策略优化过程。`#abstract` 仍可定位到这里。
+- `dist/fk/index.html` 是经授权公开的单指交互示例成品，内嵌 Three.js 和手部网格。示例使用合成触键样本演示按键预测，并用简化的位姿优化展示梯度方向。图中的准确率与损失仅属于该示例。发布构建会检查模拟器入口和文件。`dist/local-fk/` 仅供本地制作，原始分析材料及生成工具不随网站发布。
 - `#learning` 是真机 model-based RL 的入口。选曲器统一控制逐轮回放、实测图表和可选的个案短片。普通演奏画廊和真机 RL 的曲目清单相互独立。
 - 录入新曲时，在 `dist/program.js` 的 `window.rlSessions` 数组添加一项。id 用作唯一的 URL 锚点。piece、composer 为显示名，videos 从 R00 起按轮次给出路径，poster 为封面，duration 和 passageSeconds 单位为秒，start 为首次选中位置（默认 0）。metrics 只引用该场对应数据，脚本在 program.js 前加载。没有数据或个案时省略 metrics 或 study，页面会隐藏对应区域。切换时停止旧回放并重置 A/B、时间位置和轮次。
 - `#winter-wind-case` 直达《冬风》的 16 秒短片。R00、R02、R05 在同一处对比。目标右手起音位于第 2983、2989、2995 帧（60 Hz），与三轮真机 MIDI note-on 对照，命中数依次为 1、2、3。首尾取 R00 和 R05 的 48–51.5 秒原速演奏及钢琴直录音频，中间同步慢放 49.6–50.1 秒并定格，慢放无声。

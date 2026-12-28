@@ -1,9 +1,14 @@
 // Shared by the local preview and GitHub Pages. Keep the source files separate.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8');
 const scripts = [];
-const page = read('index.html')
+const pageSource = read('index.html');
+if (!pageSource.includes('src="fk/index.html"') ||
+    !existsSync(new URL('../dist/fk/index.html', import.meta.url))) {
+  throw new Error('Missing the interactive world model demo or its iframe');
+}
+const page = pageSource
   .replace('<link rel="stylesheet" href="styles.css">', () => '<style>\n' + read('styles.css') + '</style>')
   .replace(/<script defer src="([\w./-]+\.js)"><\/script>/g, (_, path) => {
     const source = read(path);

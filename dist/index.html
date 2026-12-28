@@ -44,7 +44,7 @@
       <header class="wrap">
         <a class="brand" href="#performance"><img src="assets/favicon.svg" alt="">DexPiano</a>
         <nav aria-label="Project">
-          <a href="#abstract">Abstract</a>
+          <a href="#world-model">World Model</a>
           <a href="#gallery">Gallery</a>
           <a href="#learning">Real-World RL</a>
         </nav>
@@ -88,7 +88,7 @@
           <div class="actions">
             <button id="watch" class="pill"><svg><use href="#play"/></svg>Full video</button>
             <a href="#learning"><svg><use href="#graph"/></svg>Real-World RL</a>
-            <a href="#abstract"><svg><use href="#diagram"/></svg>Abstract</a>
+            <a href="#world-model"><svg><use href="#diagram"/></svg>World Model</a>
           </div>
           <div class="resources" role="group" aria-label="Research resources">
             <button type="button" disabled><svg aria-hidden="true"><use href="#paper-icon"/></svg>Paper <small>Coming soon</small></button>
@@ -116,20 +116,20 @@
       </dialog>
     </section>
 
-    <div class="research">
-      <section id="abstract" class="reading" aria-labelledby="abstract-title">
-        <h2 id="abstract-title">Abstract</h2>
-        <p>Can a robot use feedback from a real piano both to control its hands during a performance and to improve between performances? We introduce <strong>DexPiano</strong>, a model-based RL framework for <strong>closed-loop dexterous piano playing</strong> on a 56-degree-of-freedom bimanual robot.</p>
-        <p>We learn a single policy across 44 full-length pieces in simulation using motion priors from monocular videos of human pianists. A differentiable world model connects discrete MIDI events to hand motion through forward kinematics. On a physical piano, the policy uses live joint measurements and MIDI feedback to adjust its next action every 16.7 milliseconds.</p>
-        <p>On hardware, the policy controls both hands at <strong>60 Hz</strong> and transfers zero-shot to a held-out piece. We then alternate physical performances with policy updates in the adapted model. Within 25 minutes per piece, Micro-F1 improves by 9.6 percentage points on <i>Minute Waltz</i> and 14.3 on <i>Für Elise</i>, measured over the opening 30 seconds.</p>
-      </section>
-      <figure class="wrap teaser">
-        <a href="assets/teaser.png" target="_blank" rel="noopener" aria-label="Open the full-resolution teaser figure">
-          <img fetchpriority="low" src="assets/teaser.png" width="2320" height="1034" loading="lazy" alt="Human video priors, generalist policy training across 44 pieces, and real-world learning with two dexterous hands.">
-        </a>
-        <figcaption><strong>Closed-loop execution and adaptation.</strong> DexPiano runs the policy on hardware, adjusting each command from live MIDI and joint feedback. Between trials, the same differentiable world model learns from the recorded motion and guides the next policy update.</figcaption>
-      </figure>
-    </div>
+    <section class="wrap" id="world-model" aria-labelledby="model-title">
+      <h2 id="model-title"><span id="abstract">Physics-Informed</span> Differentiable World Model</h2>
+      <div class="model-copy">
+        <div>
+          <h3>Forward pass <span>Explicit interaction geometry</span></h3>
+          <p>Analytical forward kinematics (FK) maps predicted joint angles to dense 3D hand coordinates in the piano frame. A shared per-key decoder uses this geometry to predict activation probabilities for all 88 keys.</p>
+        </div>
+        <div>
+          <h3>Backward pass <span>Discrete MIDI supervision</span></h3>
+          <p>Gradients of the key activation loss propagate through the decoder and the FK Jacobian to the robot-state prediction head. Binary MIDI feedback thus supervises robot dynamics even when key positions and velocities are unobserved.</p>
+        </div>
+      </div>
+      <iframe id="hand-demo" src="fk/index.html" loading="lazy" title="One-finger simulation of key prediction and motion correction with and without forward kinematics"></iframe>
+    </section>
 
     <section id="performances" aria-labelledby="repertoire-title">
       <div class="wrap section-head" id="gallery">

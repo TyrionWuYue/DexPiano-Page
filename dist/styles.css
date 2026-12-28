@@ -290,7 +290,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .authors { justify-content: center }
   .affiliations { --mark: min(7.5vw, 30px); margin-top: 10px; justify-content: center }
   .actions :is(a,button) { min-height: 40px; padding: 0 12px; gap: 6px }
-  nav a[href="#abstract"] { display: none }
+  nav a[href="#world-model"] { display: none }
   .actions { justify-content: center; gap: 9px }
   .resources { gap: 7px; margin-top: 9px }
   .resources button { padding: 7px 10px; font-size: 13px; gap: 5px }
@@ -305,7 +305,6 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   #volume { min-width: 25px }
   #volume.prompt span { display: none }
   h2 { font-size: clamp(30px, 7.6vw, 40px) }
-  figcaption { font-size: 15px; margin-top: 14px }
   .section-head { margin-bottom: 22px }
   .circle { width: 40px; height: 40px }
   .concert { display: block }
@@ -345,25 +344,44 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .resources svg { width: 14px }
 }
 
-.research {
-  background: #fff; color: #101722; --border: #d7dce2; --muted: #54606e;
-  padding-block: var(--gap);
+#world-model { padding-top: clamp(32px, 3.5vw, 54px) }
+#model-title { text-wrap: balance }
+#model-title span { color: var(--blue); scroll-margin-top: 40px }
+.model-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; margin: 22px 0 24px }
+.model-copy h3 { font-size: clamp(17px,1.4vw,21px); font-weight: 550; text-wrap: balance }
+.model-copy h3 span { color: var(--blue); font-size: .85em; letter-spacing: -.01em }
+.model-copy h3 span::before { content: "·"; color: var(--muted); padding-inline: .35em .5em }
+.model-copy p { font-size: clamp(15px,1.08vw,17px); line-height: 1.53; margin-top: 7px; color: #c1c8d2; text-wrap: pretty }
+#hand-demo {
+  display: block; width: 100%; height: clamp(530px, min(51vw, 70vh), 700px);
+  border: 0; border-radius: 17px; background: var(--bg); color-scheme: dark;
+}
+@media (max-width: 900px) {
+  .model-copy { grid-template-columns: 1fr; gap: 14px; margin: 18px 0 }
+  .model-copy p { margin-top: 4px; font-size: 15px }
+}
+@media (min-width: 721px) and (max-width: 780px) {
+  #hand-demo { height: 604px }
+}
+@media (max-width: 720px) {
+  #hand-demo { margin-inline: -3vw; width: calc(100% + 6vw); height: clamp(604px, 114vw, 630px); border-radius: 12px }
+  .model-copy h3 span { font-size: 14px }
+}
+@media (max-width: 360px) {
+  .model-copy h3 span { display: block; margin-top: 2px }
+  .model-copy h3 span::before { content: none }
+}
+@media (max-width: 390px) {
+  .actions a { padding-inline: 6px }
+  .actions { gap: 4px }
 }
 #learning {
   --gain: #78e3c2; --loss: #ff9d8d; --surface: #15181d;
   background: var(--bg); color: var(--paper); color-scheme: dark;
   font-variant-numeric: tabular-nums; padding-bottom: clamp(36px,4vw,64px);
 }
-.teaser { max-width: 1160px }
+#rounds { scroll-margin-top: 40px }
 #learning .wrap { border-top: 1px solid var(--border); padding-top: clamp(32px,3.5vw,54px) }
-.reading { width: var(--page); max-width: 865px; margin: auto }
-.research h2 { text-align: center }
-.reading p { font-size: clamp(17px,1.32vw,20px); color: #394250; line-height: 1.65; margin-top: 18px }
-.reading strong { font-weight: 600; color: #315f92 }
-#abstract, #rounds { scroll-margin-top: 40px }
-.teaser img { width: 100%; height: auto; margin-top: 38px }
-figcaption { font-size: 16px; line-height: 1.6; color: var(--muted); margin: 15px auto 0 }
-figcaption { max-width: 900px }
 h3 { font-size: clamp(22px,1.8vw,28px); font-weight: 600; line-height: 1.25; letter-spacing: -.03em }
 .rl-heading { text-wrap: balance }
 #rl-title span, #case-link { color: var(--blue) }
@@ -512,7 +530,6 @@ select { padding: 7px 8px; border: 0; border-radius: 7px; background: #252a31; c
   .cycle p { margin-top: 2px; font-size: 14px }
 }
 @media (max-width: 720px) {
-  .reading p { font-size: 16px }
   #case-copy { font-size: 14px }
   #case-rounds { font-size: 13px }
   .piece-bar { margin: 16px 0 8px; gap: 4px 8px }
@@ -525,7 +542,6 @@ select { padding: 7px 8px; border: 0; border-radius: 7px; background: #252a31; c
     content: "Tap for sound"; position: absolute; bottom: 100%; right: 0; padding: 5px 10px;
     background: #182332; border-radius: 6px; font-size: 12px; line-height: 1.4;
   }
-  .research figcaption { font-size: 14px; text-align: left }
   #chapters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
   #chapters button { font-size: 13px; padding: 8px 0 }
   .deck { margin-inline: -3vw; border-radius: 11px }
