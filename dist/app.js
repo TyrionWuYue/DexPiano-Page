@@ -419,6 +419,9 @@
     if (start) swap.querySelector('img').src = entry.poster;
     playlist.classList.remove('playing');
     loadClip(entry);
+    $('sustain-note').textContent = entry.sustain
+      ? 'Sustain added in post using the policy’s pedal signal.'
+      : '';
     clip.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
     $('position').textContent = numberOf(index + 1) + ' / ' + numberOf(list.length);
     $('position').setAttribute('aria-label', entry.title + ', ' + (index + 1) + ' of ' + list.length);

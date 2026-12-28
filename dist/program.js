@@ -1,3 +1,9 @@
+// These line recordings include sustain rendered from the same take's policy output.
+const renderedSustain = new Set([
+  'Rondo', 'FurElise', 'Impromptu', 'Spring', 'Waltz2', 'Reverie', 'Ballade', 'Sonata',
+  'Gymnopedie', 'WinterWind', 'Nocturne', 'Reflets', 'Moonlight2', 'Prelude28_4', 'Consolation',
+]);
+
 // Source folder, title, credit, work, excerpt start in seconds, optional partial recording flag and badge.
 window.repertoire = [
   ['MinuteWaltz', 'Minute Waltz', 'Frédéric Chopin', 'Op. 64 No. 1', 0.133],
@@ -31,6 +37,7 @@ window.repertoire = [
   const file = source.replace(/^(PianiCast|TraumPiano)_/, '').toLowerCase();
   return {
     title, credit, label, start, partial, badge,
+    sustain: renderedSustain.has(source),
     video: `assets/repertoire/${file}.mp4`,
     poster: `assets/repertoire/${file}.jpg`,
   };
