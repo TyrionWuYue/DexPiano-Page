@@ -200,7 +200,11 @@
   }).observe(trial);
 
   const list = window.repertoire;
+  const allPieces = list.map((_, i) => i);
+  const zeroShot = allPieces.filter(i => list[i].badge === 'Zero-shot');
+  let order = allPieces;
   const playlist = document.querySelector('.playlist');
+  playlist.style.setProperty('--count', order.length);
   const reel = document.querySelector('.reel');
   const numberOf = n => String(n).padStart(2, '0');
   let index = 0;
@@ -253,7 +257,7 @@
       if (video === clip) clearStandby();
     });
     video.addEventListener('ended', () => {
-      if (video === clip && autoplay()) select(index + 1);
+      if (video === clip && autoplay()) select(adjacent(1));
     });
   }
 
@@ -293,7 +297,7 @@
   }
   function filterPieces() {
     const term = normalize(query.value.trim());
-    [...playlist.children].forEach((row, i) => { row.hidden = !terms[i].includes(term); });
+    [...playlist.children].forEach((row, i) => { row.hidden = !order.includes(i) || !terms[i].includes(term); });
     $('empty').hidden = !!playlist.querySelector('button:not([hidden])');
     playlist.scrollTop = 0;
   }
@@ -332,11 +336,12 @@
     }
   };
 
-  const item = i => list[(i + list.length) % list.length];
+  // Search narrows the displayed rows. The active collection controls playback.
+  const adjacent = step => order[(order.indexOf(index) + step + order.length) % order.length];
   const previous = document.querySelector('.browse .prev');
   const next = document.querySelector('.browse .next');
-  previous.onclick = () => select(index - 1);
-  next.onclick = () => select(index + 1);
+  previous.onclick = () => select(adjacent(-1));
+  next.onclick = () => select(adjacent(1));
 
   function bufferedAhead(video) {
     const ranges = video.buffered;
@@ -373,7 +378,7 @@
     standby.src = entry.video;
   }
   function planNext() {
-    if (!hoverTimer && clip.currentTime >= 1) prepare(item(index + 1));
+    if (!hoverTimer && clip.currentTime >= 1) prepare(list[adjacent(1)]);
   }
   function hint(entry) {
     cancelHint();
@@ -413,10 +418,10 @@
   }
 
   function select(i, start = true) {
-    index = (i + list.length) % list.length;
+    index = i;
     const entry = list[index];
     previewContext.clearRect(0, 0, preview.width, preview.height);
-    if (start) swap.querySelector('img').src = entry.poster;
+    if (start || clip.hasAttribute('src')) swap.querySelector('img').src = entry.poster;
     playlist.classList.remove('playing');
     loadClip(entry);
     showCamera(index % 2 === 0 ? 'front' : 'side');
@@ -424,22 +429,53 @@
       ? 'Sustain added in post using the policy’s pedal signal.'
       : '';
     clip.setAttribute('aria-label', [entry.title, entry.label].filter(Boolean).join(' · '));
-    $('position').textContent = numberOf(index + 1) + ' / ' + numberOf(list.length);
-    $('position').setAttribute('aria-label', entry.title + ', ' + (index + 1) + ' of ' + list.length);
-    previous.title = item(index - 1).title;
-    next.title = item(index + 1).title;
+    updatePosition();
     [...playlist.children].forEach((row, i) => row.setAttribute('aria-pressed', i === index));
     playlist.style.setProperty('--progress', '0%');
     if (query.hidden) centerPiece();
     if (start) play(clip);
   }
+  function updatePosition() {
+    const position = order.indexOf(index) + 1;
+    $('position').textContent = numberOf(position) + ' / ' + numberOf(order.length);
+    $('position').setAttribute('aria-label', list[index].title + ', ' + position + ' of ' + order.length);
+    previous.title = list[adjacent(-1)].title;
+    next.title = list[adjacent(1)].title;
+  }
+  function changeCollection(collection) {
+    if (collection === order) return;
+    clearStandby();
+    order = collection;
+    playlist.style.setProperty('--count', order.length);
+    $('all-pieces').setAttribute('aria-pressed', order === allPieces);
+    $('zero-shot').setAttribute('aria-pressed', order === zeroShot);
+    order.forEach((i, n) => {
+      playlist.children[i].querySelector('small').textContent = numberOf(n + 1);
+    });
+    filterPieces();
+    if (!order.includes(index)) {
+      select(order[0], !clip.paused);
+    } else {
+      updatePosition();
+      centerPiece();
+      planNext();
+    }
+  }
+  $('all-pieces').querySelector('span').textContent = allPieces.length;
+  $('zero-shot').querySelector('span').textContent = zeroShot.length;
+  $('zero-shot').disabled = !zeroShot.length;
+  $('all-pieces').onclick = () => changeCollection(allPieces);
+  $('zero-shot').onclick = () => changeCollection(zeroShot);
+
   list.forEach((entry, i) => {
     const button = document.createElement('button');
     button.title = [entry.title, entry.credit, entry.label, entry.badge].filter(Boolean).join(' · ');
     button.setAttribute('aria-label', button.title);
     button.setAttribute('aria-controls', 'clip');
     const title = document.createElement('strong');
-    title.textContent = entry.title;
+    const name = document.createElement('span');
+    name.textContent = entry.title;
+    title.append(name);
     if (entry.badge) {
       const badge = document.createElement('span');
       badge.className = 'piece-badge';
@@ -520,10 +556,10 @@
     touch = e.target === clip && point.clientY < clip.getBoundingClientRect().bottom - 52 ? point : null;
   }, {passive: true});
   reel.addEventListener('touchend', e => {
-    if (!touch || list.length < 2) return;
+    if (!touch || order.length < 2) return;
     const dx = e.changedTouches[0].clientX - touch.clientX;
     const dy = e.changedTouches[0].clientY - touch.clientY;
-    if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2)) select(index - Math.sign(dx));
+    if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2)) select(adjacent(-Math.sign(dx)));
   });
   auto.observe(gallery);
 })();

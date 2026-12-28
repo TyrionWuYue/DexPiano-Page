@@ -33,6 +33,10 @@ window.repertoire = [
   ['Consolation', 'Consolation No. 3', 'Franz Liszt', '', 95.067],
   ['PianiCast_Adeline', 'Ballade pour Adeline', 'Paul de Senneville', '', 0.0, true],
   ['PianiCast_WaltzAMinor', 'Waltz in A minor', 'Frédéric Chopin', 'B. 150', 72.267],
+  ['Kassia_Schubert_Moment_Musicaux_No_3', 'Moment musical No. 3', 'Franz Schubert', 'D. 780 · Op. 94 No. 3', 102.6, false, 'Zero-shot'],
+  ['Kassia_Pachelbel_Canon_in_D', 'Canon in D', 'Johann Pachelbel', '', 30.2, true, 'Zero-shot'],
+  ['Kassia_Petzold_Minuet_No_2_in_G_Minor', 'Minuet in G minor', 'Christian Petzold', 'BWV Anh. 115', 30.3, false, 'Zero-shot'],
+  ['Kassia_SaintSaens_The_Swan', 'The Swan', 'Camille Saint-Saëns', 'The Carnival of the Animals', 105.733, false, 'Zero-shot'],
 ].map(([source, title, credit, label, start, partial = false, badge = '']) => {
   const file = source.replace(/^(PianiCast|TraumPiano)_/, '').toLowerCase();
   return {
