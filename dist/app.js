@@ -200,11 +200,10 @@
   }).observe(trial);
 
   const list = window.repertoire;
-  const allPieces = list.map((_, i) => i);
-  const zeroShot = allPieces.filter(i => list[i].badge === 'Zero-shot');
-  let order = allPieces;
+  const seen = [];
+  const zeroShot = [];
+  let order = [];
   const playlist = document.querySelector('.playlist');
-  playlist.style.setProperty('--count', order.length);
   const reel = document.querySelector('.reel');
   const numberOf = n => String(n).padStart(2, '0');
   let index = 0;
@@ -424,7 +423,7 @@
     if (start || clip.hasAttribute('src')) swap.querySelector('img').src = entry.poster;
     playlist.classList.remove('playing');
     loadClip(entry);
-    showCamera(index % 2 === 0 ? 'front' : 'side');
+    showCamera(order.indexOf(index) % 2 === 0 ? 'front' : 'side');
     $('sustain-note').textContent = entry.sustain
       ? 'Sustain added in post using the policy’s pedal signal.'
       : '';
@@ -443,30 +442,17 @@
     next.title = list[adjacent(1)].title;
   }
   function changeCollection(collection) {
-    if (collection === order) return;
+    if (collection === order || !collection.length) return;
     clearStandby();
     order = collection;
     playlist.style.setProperty('--count', order.length);
-    $('all-pieces').setAttribute('aria-pressed', order === allPieces);
+    $('performances').classList.toggle('single', order.length === 1);
+    $('seen').setAttribute('aria-pressed', order === seen);
     $('zero-shot').setAttribute('aria-pressed', order === zeroShot);
-    order.forEach((i, n) => {
-      playlist.children[i].querySelector('small').textContent = numberOf(n + 1);
-    });
+    query.value = '';
     filterPieces();
-    if (!order.includes(index)) {
-      select(order[0], !clip.paused);
-    } else {
-      updatePosition();
-      centerPiece();
-      planNext();
-    }
+    select(order[0], !clip.paused);
   }
-  $('all-pieces').querySelector('span').textContent = allPieces.length;
-  $('zero-shot').querySelector('span').textContent = zeroShot.length;
-  $('zero-shot').disabled = !zeroShot.length;
-  $('all-pieces').onclick = () => changeCollection(allPieces);
-  $('zero-shot').onclick = () => changeCollection(zeroShot);
-
   list.forEach((entry, i) => {
     const button = document.createElement('button');
     button.title = [entry.title, entry.credit, entry.label, entry.badge].filter(Boolean).join(' · ');
@@ -486,7 +472,9 @@
     subtitle.textContent = entry.credit;
     subtitle.className = 'composer';
     const number = document.createElement('small');
-    number.textContent = numberOf(i + 1);
+    const group = entry.badge === 'Zero-shot' ? zeroShot : seen;
+    group.push(i);
+    number.textContent = numberOf(group.length);
     const meter = document.createElement('span');
     meter.className = 'meter';
     meter.setAttribute('aria-hidden', 'true');
@@ -514,7 +502,6 @@
     button.addEventListener('pointerleave', cancelHint);
     playlist.append(button);
   });
-  if (list.length < 2) $('performances').classList.add('single');
   if (!list.length) {
     $('performances').hidden = true;
     document.querySelector('nav a[href="#gallery"]').hidden = true;
@@ -522,9 +509,16 @@
     document.querySelector('.skip').textContent = 'Skip to RL demo';
     return;
   }
+  for (const [id, collection] of [['seen', seen], ['zero-shot', zeroShot]]) {
+    const button = $(id);
+    button.querySelector('span').textContent = collection.length;
+    button.disabled = !collection.length;
+    button.onclick = () => changeCollection(collection);
+  }
+
   bindClip(clip);
   bindClip(standby);
-  select(0, false);
+  changeCollection(seen.length ? seen : zeroShot);
   // Keep whole rows visible as the adjacent video changes size.
   new ResizeObserver(() => {
     const rows = Math.max(2, Math.round(playlist.clientHeight / (innerWidth < 950 ? 62 : 72)));
