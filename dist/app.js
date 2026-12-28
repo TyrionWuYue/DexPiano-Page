@@ -409,7 +409,6 @@
     if (clip.readyState < 2) clip.poster = entry.poster;
     old.replaceWith(clip);
     clearStandby();
-    drawPreview();
   }
 
   function select(i, start = true) {
@@ -419,6 +418,7 @@
     if (start) swap.querySelector('img').src = entry.poster;
     playlist.classList.remove('playing');
     loadClip(entry);
+    showCamera(index % 2 === 0 ? 'front' : 'side');
     $('sustain-note').textContent = entry.sustain
       ? 'Sustain added in post using the policy’s pedal signal.'
       : '';
