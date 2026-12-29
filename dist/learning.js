@@ -215,13 +215,16 @@
   const stop = () => pair.forEach(v => v.pause());
   const ready = () => pair.every(v => !v.seeking && v.readyState >= 2);
   function controls() {
-    const paused = !autoplay || (loaded && !pending && base.paused);
+    const paused = preferIntro || !autoplay || (loaded && !pending && base.paused);
     stage.toggleAttribute('data-paused',paused);
     stage.setAttribute('aria-label',paused?'Play synchronized recordings':'Pause synchronized recordings');
   }
+  // When both sections fit on screen, let the explanation play first.
+  const intro = $('round-loop');
+  let preferIntro = false;
   function resume() {
     controls();
-    if (!autoplay || pending || !visible || dialog.open || document.hidden || !ready()) return;
+    if (preferIntro || !autoplay || pending || !visible || dialog.open || document.hidden || !ready()) return;
     const token = generation;
     Promise.all(pair.map(v => v.play())).catch(e => {
       if (token !== generation || e.name === 'AbortError') return;
@@ -291,16 +294,29 @@
   stage.onclick = () => {
     autoplay = stage.hasAttribute('data-paused');
     if (!autoplay) stop();
+    else if (!loaded) seek(index,session.start);
     else if (pair.some(v => v.error)) seek(index,passage*session.passageSeconds);
     else resume();
     controls();
   };
-  new IntersectionObserver(([entry]) => {
-    visible = entry.intersectionRatio >= .32;
+  // An explicit choice in the comparison always takes precedence.
+  $('rounds').addEventListener('click', () => { preferIntro = false; }, true);
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === intro) preferIntro = entry.intersectionRatio >= .55;
+      else visible = entry.intersectionRatio >= .32;
+    }
+    if (preferIntro) {
+      stop();
+      controls();
+      return;
+    }
     if (!visible) stop();
     else if (!loaded) seek(index,session.start);
     else resume();
-  },{threshold:[0,.32]}).observe(stage);
+  },{threshold:[0,.32,.55]});
+  observer.observe(intro);
+  observer.observe(stage);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stop(); film.pause(); }
     else resume();

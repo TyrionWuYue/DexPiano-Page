@@ -189,16 +189,17 @@
       <div class="wrap">
         <div class="rl-heading" id="results">
           <h2 id="rl-title"><span>Real-World</span> RL</h2>
-          <div id="ww-demo" data-step="1">
+          <div id="ww-demo" data-step="0" data-focus="identify">
             <div class="ww-nav" aria-hidden="true">
-              <div><small>01</small>Play<span> in closed loop</span></div>
-              <div><small>02</small><span>Adapt the world model</span><b>Adapt WM</b></div>
-              <div><small>03</small>Update<span> the</span> Actor</div>
+              <div><small>01</small><span>Train in simulation</span><b>Train in sim</b></div>
+              <div><small>02</small>Play<span> in closed loop</span></div>
+              <div><small>03</small><span>Adapt the world model</span><b>Adapt WM</b></div>
+              <div><small>04</small>Update<span> the</span> Actor</div>
             </div>
             <div class="ww-picture">
-              <video id="round-loop" playsinline muted loop disablepictureinpicture preload="none" aria-label="Winter Wind. The robot misses E5. The world model learns to predict the miss from recorded commands. The updated world model is frozen. Starting from a measured state, it imagines 16 steps. The blue path tracks the predicted thumb. The gold path traces the E5 error back through that same imagined rollout to guide the Actor update. The two paths start together. At 100 milliseconds before the target note, the predicted thumb in round five (blue) is already lower than in round zero (coral). Replaying recorded actions in the updated model gives a predicted E5 probability of 10 percent for round zero and 88 percent for round five. Round five plays E5 on hardware.">
-                <source media="(max-width:760px)" src="assets/winter-wind-rl/loop-mobile.mp4" type="video/mp4">
-                <source src="assets/winter-wind-rl/loop.mp4" type="video/mp4">
+              <video id="round-loop" playsinline muted loop disablepictureinpicture preload="none" aria-label="We adapt the two-stage training procedure of Rapid Motor Adaptation (RMA, Kumar et al., 2021). In the first simulation stage, an encoder compresses the piano pose, motor settings and contact properties into a shared code z. Both networks use z. The Actor sets joint targets. The world model predicts the next state of the robot and piano, including joint motion and key activation. In the second stage, only the Adaptation Module trains. It learns to match the encoder’s z from the last 50 steps of commands, joint motion and MIDI. In the first closed-loop performance on hardware, each new estimate guides the Actor’s next action. We average 3,600 estimates over 60 seconds and keep this code fixed for both networks. This gives the pretrained model a starting point before fine-tuning. In Winter Wind, the robot misses E5 in round zero, but the initial model predicts a press with over 99 percent probability. The world model learns to predict the miss from recorded commands. The updated world model is frozen. Starting from a measured state, it imagines 16 steps. The blue path tracks the predicted thumb. The gold path traces the E5 error back through that same imagined rollout to guide the Actor update. The two paths start together. At 100 milliseconds before the target note, the predicted thumb in round five (blue) is already lower than in round zero (coral). Replaying recorded actions in the updated model gives a predicted E5 probability of 10 percent for round zero and 88 percent for round five. Round five plays E5 on hardware.">
+                <source media="(max-width:760px)" src="assets/winter-wind-rl/loop-mobile.mp4?content=9be22e18a3d2" type="video/mp4">
+                <source src="assets/winter-wind-rl/loop.mp4?content=97ed2c2ce970" type="video/mp4">
               </video>
               <div class="ww-legends"><div></div><div></div></div>
               <div class="ww-mark" data-dot="0"></div><div class="ww-mark" data-dot="1"></div>
@@ -206,20 +207,25 @@
             </div>
             <div class="ww-info"><div class="ww-state"></div><div class="ww-caption"></div></div>
           </div>
-          <ol class="cycle" aria-label="One round of model-based RL">
-            <li>
-              <h3>Play in closed loop</h3>
-              <p>The policy adjusts both hands at 60 Hz using joint feedback and live MIDI key states.</p>
-            </li>
-            <li>
-              <h3>Adapt the world model</h3>
-              <p>We use each trial to refine predictions of joint motion and key presses.</p>
-            </li>
-            <li>
-              <h3>Update the policy</h3>
-              <p>We train the policy on imagined rollouts in the frozen model, then test it on the piano.</p>
-            </li>
-          </ol>
+          <div class="ww-summary">
+            <p>We adapt the two-stage training procedure of Rapid Motor Adaptation (RMA, Kumar et al., 2021). In the first stage of simulation training, an encoder maps piano placement, motor response and contact properties to a code <i>z</i>. The Actor uses it to choose joint targets. Given the current state, those commands and <i>z</i>, the world model predicts how the robot moves and how the piano responds.</p>
+            <p>The robot cannot measure those settings directly. In the second stage, we freeze the Actor and world model. An Adaptation Module learns to match the encoder’s <i>z</i> from the last 50 steps of commands, joint motion and MIDI.</p>
+            <p>As the Actor plays on hardware for the first time, the module updates its estimate at 60 Hz. Each estimate guides the next action. We average the estimates over this one-minute pass and keep that <i>z</i> fixed for both networks. The pretrained model can now make predictions before fine-tuning begins.</p>
+            <ol class="cycle" aria-label="One round of model-based RL">
+              <li>
+                <h3>Play in closed loop</h3>
+                <p>The policy adjusts both hands at 60 Hz using joint feedback and live MIDI key states.</p>
+              </li>
+              <li>
+                <h3>Adapt the world model</h3>
+                <p>We fine-tune the motion and key predictions on the Actor’s recorded trials.</p>
+              </li>
+              <li>
+                <h3>Update the policy</h3>
+                <p>We backpropagate through the frozen model’s imagined rollouts to update the Actor, then test it on the piano.</p>
+              </li>
+            </ol>
+          </div>
         </div>
         <section id="rounds" aria-label="Learning across rounds">
           <div class="piece-bar">

@@ -603,16 +603,16 @@ body:has(#case-study[open]) { overflow:hidden }
 /* Winter Wind — model-based RL walkthrough */
 #ww-demo{
  --ice:#abd9ff;--red:#ffad98;--gold:#ffd29a;--paper:#f7f8fc;
- color:var(--paper);font-family:"DM Sans",sans-serif;width:100%;margin:22px auto 0;
+ color:var(--paper);font-family:"DM Sans",sans-serif;width:100%;margin:30px auto 0;
  text-align:left;line-height:1.22;letter-spacing:-.02em;container-type:inline-size;
  font-variant-numeric:tabular-nums;text-wrap:wrap;
 }
 #ww-demo *{box-sizing:border-box}
-.ww-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5cqw;margin:0 0 1.2cqw}
-.ww-nav>div{color:#a8afba;font-size:clamp(15px,1.9cqw,29px);font-weight:550;padding:0 0 calc(1cqw + 2px);transition:color .18s;white-space:nowrap}
+.ww-nav{display:grid;grid-template-columns:1.09fr 1fr 1.2fr .95fr;gap:1.5cqw;margin:0 0 1.2cqw}
+.ww-nav>div{color:#a8afba;font-size:clamp(15px,1.8cqw,28px);font-weight:550;padding:0 0 calc(1cqw + 2px);transition:color .18s;white-space:nowrap}
 .ww-nav small{font-size:.76em;letter-spacing:0;color:#888f99;vertical-align:.06em;margin-right:.72em;font-weight:500}
-#ww-demo[data-step="1"] .ww-nav>div:first-child,#ww-demo[data-step="2"] .ww-nav>div:nth-child(2),#ww-demo[data-step="3"] .ww-nav>div:last-child{color:white}
-#ww-demo[data-step="1"] .ww-nav>div:first-child small,#ww-demo[data-step="2"] .ww-nav>div:nth-child(2) small,#ww-demo[data-step="3"] .ww-nav>div:last-child small{color:var(--ice)}
+#ww-demo[data-step="0"] .ww-nav>div:first-child,#ww-demo[data-step="1"] .ww-nav>div:nth-child(2),#ww-demo[data-step="2"] .ww-nav>div:nth-child(3),#ww-demo[data-step="3"] .ww-nav>div:last-child{color:white}
+#ww-demo[data-step="0"] .ww-nav>div:first-child small,#ww-demo[data-step="1"] .ww-nav>div:nth-child(2) small,#ww-demo[data-step="2"] .ww-nav>div:nth-child(3) small,#ww-demo[data-step="3"] .ww-nav>div:last-child small{color:var(--ice)}
 .ww-picture{position:relative;overflow:hidden;border-radius:1cqw;background:#08090b;isolation:isolate}
 #ww-demo video{display:block;width:100%;height:auto;aspect-ratio:48/19;object-fit:contain;pointer-events:none}
 .ww-picture:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#02050ac4,transparent 29%,transparent 73%,#02050a80);z-index:1}
@@ -641,8 +641,8 @@ body:has(#case-study[open]) { overflow:hidden }
 @media(max-width:760px){
  #ww-demo{max-width:540px;margin-top:17px}
  #ww-demo video{aspect-ratio:5/4}
- .ww-nav{grid-template-columns: .68fr 1.24fr 1.18fr;gap:2.1cqw;margin-bottom:3cqw}
- .ww-nav>div{font-size:3.8cqw;padding-bottom:calc(2.6cqw + 2px);letter-spacing:-.035em}
+ .ww-nav{grid-template-columns:auto auto auto auto;justify-content:space-between;gap:2.1cqw;margin-bottom:3cqw}
+ .ww-nav>div{font-size:3.5cqw;padding-bottom:calc(2.6cqw + 2px);letter-spacing:-.035em}
  .ww-nav small{margin-right:.4em}
  .ww-nav span{display:none}
  .ww-legends{gap:1.85%}
@@ -650,8 +650,8 @@ body:has(#case-study[open]) { overflow:hidden }
  .ww-picture:after{background:linear-gradient(#02050ad9,transparent 36%,transparent 67%,#02050a9a)}
  .ww-picture{border-radius:2.5cqw}
  .ww-caption{font-size:4.45cqw;min-height:2.52em}
- .ww-info{height:24cqw;gap:2.2cqw;min-height:96px}
- .ww-state{font-size:3.72cqw;gap:1.2em}
+ .ww-info{height:26cqw;gap:2.2cqw;min-height:96px}
+ .ww-state{font-size:3.54cqw;gap:1.2em}
  .ww-notice{font-size:3.6cqw;text-wrap:balance}
  .ww-mark{left:29.65%;width:2.6cqw}
  .ww-mark[data-dot="1"]{left:80.55%}
@@ -659,7 +659,9 @@ body:has(#case-study[open]) { overflow:hidden }
  .ww-mark:after{top:8cqw;font-size:3.85cqw}
  .ww-mark:before{height:7.5cqw}
 }
-@media(prefers-reduced-motion:no-preference){.rl-heading:has(#ww-demo:not([hidden])) .cycle{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}}
+#ww-demo[data-focus="identify"] .ww-picture:after{display:none}
+.ww-summary>p{margin-top:18px;color:#cbd2dc;line-height:1.5;text-wrap:pretty}
+@media(prefers-reduced-motion:no-preference){.rl-heading:has(#ww-demo:not([hidden])) .ww-summary{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}}
 @media(prefers-reduced-motion:reduce){.rl-heading #ww-demo{display:none}}
 
 #ww-demo[data-dual="no"] .ww-legends{grid-template-columns:1fr}
@@ -683,8 +685,7 @@ body:has(#case-study[open]) { overflow:hidden }
 #ww-demo[data-focus="handoff"] .ww-legends>div{justify-content:flex-end}
 @media(max-width:760px){
  .ww-nav b{display:inline;font-weight:inherit}
- .ww-nav{grid-template-columns:.69fr 1.1fr 1.25fr}
- .ww-state{gap:1em}
+ .ww-state{gap:.9em}
 }
 
 

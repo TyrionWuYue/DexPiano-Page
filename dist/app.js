@@ -57,7 +57,10 @@
         if (target === clip) clearStandby();
       }
     }
-    if (!motion.matches || videos.some(v => !v.paused)) return;
+    if (!motion.matches) return;
+    // Scrolling back to the explainer hands playback back from the comparison.
+    const introVisible = entries.some(e => e.target === $('round-loop') && e.intersectionRatio >= .55);
+    if (videos.some(v => !v.paused && !(introVisible && v.closest('#comparison')))) return;
     for (const [video, ratio] of visible) {
       if (ratio < 0.55 || video.ended || pausedByUser.has(video)) continue;
       if (video === feature && attemptSound) {
@@ -82,7 +85,7 @@
       videos.filter(v => v !== video && !pair?.contains(v)).forEach(v => v.pause());
     });
     video.addEventListener('pause', () => {
-      if (video === standby) return;
+      if (video === standby || video === $('round-loop')) return;
       const bounds = (video === feature && !theater.open ? camera : video).getBoundingClientRect();
       if (!video.ended && bounds.top < innerHeight && bounds.bottom > 0) pausedByUser.add(video);
     });
