@@ -123,7 +123,11 @@
     </section>
 
     <section class="wrap" id="world-model" aria-labelledby="model-title">
-      <h2 id="model-title"><span id="abstract">Physics-Informed</span> Differentiable World Model</h2>
+      <div class="section-intro">
+        <h2 id="model-title"><span id="abstract">Physics-Informed</span> Differentiable World Model</h2>
+        <p class="section-motivation">A piano has 88 keys, yet only a few are active at any given moment. When a robot misses a note, binary MIDI feedback alone provides little guidance on how its motion should be corrected.</p>
+        <p class="section-insight"><strong>Our key insight</strong> is that known robot kinematics provide a differentiable link between continuous robot motion and discrete interaction feedback, allowing the same world model to learn from both simulated and physical&nbsp;interactions.</p>
+      </div>
       <div class="model-copy">
         <div>
           <h3>Forward pass <span>Explicit interaction geometry</span></h3>
@@ -139,7 +143,11 @@
 
     <section id="performances" aria-labelledby="repertoire-title">
       <div class="wrap section-head" id="gallery">
-        <h2 id="repertoire-title"><span>Generalist</span> piano playing on hardware</h2>
+        <div class="section-intro">
+          <h2 id="repertoire-title"><span>Generalist</span> piano playing on hardware</h2>
+          <p class="section-motivation">Training a separate expert for every piece becomes increasingly expensive as the repertoire grows. Can we learn to play diverse pieces with a single policy?</p>
+          <p class="section-insight">Different pieces require different movements, yet they share the same underlying <strong>interaction&nbsp;dynamics.</strong> By exploiting this shared structure, DexPiano directly trains a generalist policy across diverse pieces without per-piece expert training&nbsp;or&nbsp;distillation.</p>
+        </div>
       </div>
       <div class="concert wrap">
         <div class="reel" data-view="front">
@@ -188,7 +196,11 @@
     <section id="learning" aria-labelledby="rl-title">
       <div class="wrap">
         <div class="rl-heading" id="results">
-          <h2 id="rl-title"><span>Real-World</span> RL</h2>
+          <div class="section-intro">
+            <h2 id="rl-title"><span>Real-World RL</span> with a Differentiable World Model</h2>
+            <p class="section-motivation">Even millimeter-scale discrepancies between simulation and reality can turn a successful keystroke into a missed note. How can the robot continue improving with limited physical interaction?</p>
+            <p class="section-insight">The same differentiable world model enables <strong>learning beyond simulation.</strong> We adapt the model using real-world trajectories, then optimize the policy through BPTT over imagined rollouts in the updated model.</p>
+          </div>
           <div id="ww-demo" data-step="0" data-focus="identify">
             <div class="ww-nav" aria-hidden="true">
               <div><small>01</small><span>Train in simulation</span><b>Train in sim</b></div>
@@ -283,7 +295,11 @@
     </section>
 
     <section class="wrap" id="retargeting" aria-labelledby="retargeting-title">
-      <h2 id="retargeting-title">Human-to-robot <span>retargeting</span></h2>
+      <div class="section-intro">
+        <h2 id="retargeting-title">Human-to-robot <span>retargeting</span></h2>
+        <p class="section-motivation">Discovering precisely timed finger–key contacts through unguided exploration is challenging in a 56-dimensional action&nbsp;space.</p>
+        <p class="section-insight">Human performances provide a <strong>structured motion prior.</strong> We recover hand motion and fingering from monocular videos and transfer them to robotic hands through contact-aware retargeting and physics-based trajectory&nbsp;optimization.</p>
+      </div>
       <div class="mapping-pair">
         <div class="mapping-hint">
           <svg viewBox="0 0 24 24" aria-hidden="true">
