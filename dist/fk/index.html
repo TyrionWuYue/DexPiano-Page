@@ -7,7 +7,7 @@
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../fonts/dm-sans.ttf)}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#08090b;--paper:#f8f8f5;--line:#ffffff21;--muted:#acadb2;--blue:#b0d9ff;--mint:#78e3c2;--coral:#ff9d8d}
+:root{color-scheme:dark;--bg:#08090b;--paper:#f8f8f5;--line:#ffffff21;--muted:#acadb2;--blue:#b0d9ff;--coral:#ff9d8d}
 [hidden],.hidden,#plots{display:none!important}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--paper);-webkit-font-smoothing:antialiased;font:14px/1.35 "DM Sans",sans-serif;font-variant-numeric:tabular-nums}
 .shell{height:100%;position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,29%,370px);grid-template-rows:58px 1fr 58px auto;grid-template-areas:"header header" "scene data" "tools data" "note note";border:1px solid #ffffff2b;border-radius:17px;overflow:hidden}
@@ -24,8 +24,6 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .switch{background:#080809;border-radius:8px;padding:3px;box-shadow:0 0 0 1px var(--line)}
 .switch button{padding:0 14px;min-height:29px;border-radius:5px;font-size:13px;gap:6px}
 .switch button[aria-pressed=true]{background:#303033}
-[data-wm]:before{content:"";width:6px;height:6px;background:var(--mint);border-radius:50%}
-[data-wm=nofk]:before{background:var(--coral)}
 #btn-auto{min-width:94px;font-size:13px}
 #btn-auto:before{content:"";height:16px;width:27px;background:radial-gradient(circle at 8px center,#eee 5px,transparent 6px),#4c4c50;border-radius:10px}
 #btn-auto[aria-pressed=true]:before{background:radial-gradient(circle at 19px center,#101012 5px,transparent 6px),var(--blue)}
@@ -33,8 +31,6 @@ svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 #gl{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #gl.key-hover{cursor:pointer}
 #gl:active{cursor:grabbing}
-.hint{position:absolute;inset:auto 0 0;color:#f8f8f5de;pointer-events:none;text-align:center;font-size:13px;padding:48px 10px 14px;background:linear-gradient(transparent,rgba(8,9,11,.88));text-shadow:0 1px 5px black}
-.hint span{margin:0 9px}
 .controls{grid-area:tools;gap:22px;border-top:1px solid var(--line);padding:0 20px;background:#101011;font-size:13px}
 .controls>div{margin-left:auto;gap:20px}
 #btn-play{width:33px;height:33px;min-height:0;border-radius:50%;background:var(--paper);color:#08090b;flex-shrink:0}
@@ -55,10 +51,7 @@ input::-moz-range-thumb{border:0;width:14px;height:14px;border-radius:50%;backgr
 #btn-rerun{color:var(--blue)}
 aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);display:flex;flex-direction:column;background:#0e0e10}
 .readout{justify-content:center;gap:6px;font-size:13px;color:#bcbcc1;white-space:nowrap}
-.readout>div{display:contents}
 .task-badge{font-size:14px;font-weight:600}
-.target{color:var(--blue)}.hit{color:var(--mint)}.wrong{color:var(--coral)}
-#hud-arrow{color:#79797e;margin-inline:4px}
 #plots-panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 5px 5px}
 .insp-head{padding:0 15px;justify-content:space-between;flex:none;height:44px;padding-top:6px;font-weight:600;font-size:15px}
 #insp-badge{color:var(--muted);font-weight:450;font-size:12px}
@@ -66,10 +59,6 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
 #demo-note{grid-area:note;border-top:1px solid var(--line);padding:14px 21px;font-size:14px;line-height:1.48;color:#bdbdc1}
 #demo-note b{color:var(--paper);font-weight:600;margin-right:12px}
 #err{display:none;position:absolute;inset:0;place-content:center;background:var(--bg);z-index:10}
-@media(min-width:941px){
- .shell:has([data-mode=forward][aria-pressed=true]) .readout{display:none}
- .readout{order:1;height:38px;border-top:1px solid var(--line)}
-}
 @media(max-width:1080px){
  .controls,.controls>div{gap:12px}
  .controls{padding:0 12px}
@@ -116,7 +105,6 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
  input{width:0;min-width:40px;flex:1}
  #demo-note{padding:9px 12px;font-size:12.5px;line-height:1.4;min-height:74px}
  #demo-note b{margin-right:6px}
- .hint{font-size:11px;padding:26px 4px 6px}
  .readout{gap:6px}
  .insp-head{font-size:14px}
 }
@@ -128,6 +116,52 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
  .switch button{padding:0 7px}
  #demo-note{font-size:12px}
 }
+/* Keep the instruction above the keybed and the feedback below it. */
+#stage{--shade:#101115e8}
+.hint{display:flex;gap:10px;align-items:center;position:absolute;top:17px;left:18px;pointer-events:none;text-shadow:0 1px 4px #000,0 1px 8px #000}
+.hint svg{width:21px;height:21px;color:var(--blue)}
+.hint strong{display:block;font-size:15px;font-weight:580;color:var(--blue)}
+.hint small{display:block;color:#bcbec4;font-size:12px;margin-top:2px}
+#notes{position:absolute;inset:0;pointer-events:none}
+#notes button{position:absolute;left:0;top:0;min-height:0;width:27px;height:23px;pointer-events:auto;
+ border:1px solid #ffffff40;border-radius:6px;background:var(--shade);box-shadow:0 1px 4px #0003;
+ font-size:12px;line-height:1;font-weight:600;color:#f0f2f5;touch-action:pan-y}
+#notes button[aria-pressed=true]{background:var(--blue);color:#081625;border-color:#e5f4ff}
+#notes button[data-error]{background:#421b1a;color:#ffd6cf;border-color:var(--coral)}
+#notes:not(.compact) button:is(:focus-visible,:hover),#notes:not(.compact) button[data-hover]{background:white;color:#101114;border-color:white}
+.target,.hit{color:var(--blue)}.wrong{color:var(--coral)}
+.readout{gap:8px;font-size:14px;white-space:nowrap}
+.readout>div{display:flex;align-items:center;gap:6px}
+.readout>div:before{content:'';width:8px;height:8px;border-radius:2px;background:var(--blue)}
+.readout>div:has(.wrong):before{background:var(--coral)}
+.readout>div:has(.neutral):before,.readout>div:has(.hit):before{display:none}
+#hud-arrow{color:#86888e;margin-inline:4px}
+@media(min-width:941px){
+ .readout{order:1;height:38px;flex-shrink:0;border-top:1px solid var(--line);font-size:13px}
+}
+@media(max-width:940px){
+ .hint{left:14px;top:13px}
+ .hint strong{font-size:14px}
+}
+@media(max-width:680px){
+ .hint{top:9px;left:10px;gap:6px}
+ .hint svg{width:16px;height:16px}
+ .hint strong{font-size:12px}
+ .hint small{font-size:11px}
+ .readout{font-size:12px;gap:4px}
+}
+#notes.compact{inset:auto 0 0;display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding:28px max(7px,calc((100% - 440px)/2)) 7px;background:linear-gradient(transparent,#08090bf5 53%)}
+#notes.compact button{position:static;width:100%;height:33px;background-color:#191b1f;border-color:#ffffff35}
+#notes.compact button[aria-pressed=true]{background-color:var(--blue);border-color:var(--blue)}
+#notes.compact button[data-error]{background-color:#421b1a;border-color:var(--coral)}
+#notes button[aria-pressed=true]:is(:hover,:focus-visible){color:#081625;background:var(--blue)}
+#notes button[data-error]:hover{background:#421b1a;color:#ffd6cf}
+@media(hover:hover){
+ #notes.compact button:not([aria-pressed=true],[data-error]):hover{background:white;color:#101114}
+}
+#notes button:focus-visible{outline:2px solid white;outline-offset:1px}
+#markers{position:absolute;inset:0;pointer-events:none}
+#markers i{position:absolute;top:0;left:0;width:6px;height:6px;border-radius:50%;background:#262a30;border:1px solid #fff;box-shadow:0 0 2px #0005}
 </style>
 </head>
 <body>
@@ -146,10 +180,15 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
  </header>
  <div id="stage">
   <canvas id="gl" aria-label="Drag to rotate the hand or select a white key from C5 to C6"></canvas>
-  <div class="hint">Select a white key<span>·</span>Drag to rotate</div>
+  <div class="hint">
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 13V5a1.5 1.5 0 0 1 3 0v6-1a1.5 1.5 0 0 1 3 0v2-1a1.5 1.5 0 0 1 3 0v2a1.5 1.5 0 0 1 3 0v3c0 4-2 6-6 6h-2c-2 0-3.5-1-5-3l-4-5c-1-1.5.8-3 2-2l3 2M5 7a5.5 5.5 0 0 1 11-2"/></svg>
+   <div><strong id="action-hint"></strong><small>Drag to rotate</small></div>
+  </div>
+  <div id="markers" aria-hidden="true"></div>
+  <div id="notes" role="group" aria-label="Playable white keys from C5 to C6"></div>
  </div>
  <aside>
-  <div class="readout" id="task-hud">
+  <div class="readout" id="task-hud" aria-atomic="true">
    <div><span id="hud-l1"></span><span id="hud-b1"></span></div><span id="hud-arrow"></span><div><span id="hud-l2"></span><span id="hud-b2"></span></div>
   </div>
   <div id="plots-panel">
@@ -53704,8 +53743,6 @@ const tx = (el, s) => { if (el && el.textContent !== s) el.textContent = s; };
 const sigmoid = x => 1 / (1 + Math.exp(-clamp(x, -22, 22)));
 
 const BLUE = '#b0d9ff';
-const MINT = '#78e3c2';
-const AMBER = '#ffd47d';
 const CORAL = '#ff9d8d';
 const PAPER = '#f8f8f5';
 const MUTED = '#aaaaaf';
@@ -53970,7 +54007,7 @@ for (const [y, r, R, h, m] of [
   o.position.y = y;
 }
 
-// --- Real 3D 88-Key Beveled Perspective Piano (7 Playable White Keys) ---
+// --- Real 3D 88-Key Beveled Perspective Piano (8 Playable White Keys) ---
 function box(x, y, z, w, h, d, color, parent = scene, r = 0.55) {
   const shape = new T.Shape(), a = w / 2, b = h / 2;
   shape.moveTo(-a + r, -b);
@@ -54008,7 +54045,7 @@ const keySlotByIdx = new Map(PLAY_KEYS.map((k, s) => [k.idx, s]));
 
 const keys = new Map();
 const keyMeshes = new Map();
-const clickableMeshes = [];
+const clickableMeshes = []; // Include black keys for occlusion, never for selection.
 for (const k of PLAY_KEYS) {
   const pivotGrp = new T.Group();
   pivotGrp.position.set(0, -11.25, -75);
@@ -54018,7 +54055,8 @@ for (const k of PLAY_KEYS) {
 for (let i = 0; i < 88; i++) {
   const x = data.keys[i][1] * 1000 - 176.25;
   if (data.black[i]) {
-    box(x, 6.3, -30, 11.15, 11.4, 89, blackKey);
+    const blocker = box(x, 6.3, -30, 11.15, 11.4, 89, blackKey);
+    if (i >= PLAY_KEYS.at(-1).idx - 2 && i <= PLAY_KEYS[0].idx + 2) clickableMeshes.push(blocker);
   } else if (keys.has(i)) {
     const m = mat(0xc4c3be, 0.08, 0.42);
     const mesh = box(x, 2.85, 75, 21.8, 15.8, 150, m, keys.get(i));
@@ -54048,7 +54086,7 @@ scene.add(fxGroup);
 // 1. Smooth 3D Trajectory Ribbon (for Backward mode)
 const MAX_TRAIL = 96;
 const trailSegs = [];
-const trailMat = new T.MeshBasicMaterial({ color: 0x78e3c2, transparent: true, opacity: 0.9 });
+const trailMat = new T.MeshBasicMaterial({ color: 0xb0d9ff, transparent: true, opacity: 0.9 });
 const unitCyl = new T.CylinderGeometry(1.25, 1.25, 1, 10);
 for (let i = 0; i < MAX_TRAIL; i++) {
   const m = new T.Mesh(unitCyl, trailMat);
@@ -54058,8 +54096,8 @@ for (let i = 0; i < MAX_TRAIL; i++) {
 }
 
 // 2. Live 3D Gradient Force Vector right at the fingertip (Backward mode)
-const gradShaft = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 1, 12), new T.MeshBasicMaterial({ color: 0xffd47d }));
-const gradCone = new T.Mesh(new T.ConeGeometry(3.4, 9.2, 16), new T.MeshBasicMaterial({ color: 0xffd47d }));
+const gradShaft = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 1, 12), new T.MeshBasicMaterial({ color: 0xf7f7f7 }));
+const gradCone = new T.Mesh(new T.ConeGeometry(3.4, 9.2, 16), new T.MeshBasicMaterial({ color: 0xf7f7f7 }));
 fxGroup.add(gradShaft, gradCone);
 
 // 3. Target Key Translucent Beacon Pillar (Backward mode)
@@ -54080,7 +54118,7 @@ for (let f = 0; f < 5; f++) {
   rGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(6), 3));
   const rLine = new T.Line(
     rGeo,
-    new T.LineBasicMaterial({ color: f === 1 ? 0x78e3c2 : 0x7cc8ff, transparent: true, opacity: f === 1 ? 0.92 : 0.42 })
+    new T.LineBasicMaterial({ color: f === 1 ? 0xb0d9ff : 0xdce4ee, transparent: true, opacity: f === 1 ? 0.92 : 0.42 })
   );
   fxGroup.add(rLine);
   tipRays.push(rLine);
@@ -54088,7 +54126,7 @@ for (let f = 0; f < 5; f++) {
   const ring = new T.Mesh(
     new T.RingGeometry(f === 1 ? 4.5 : 2.6, f === 1 ? 6.5 : 3.7, 28),
     new T.MeshBasicMaterial({
-      color: f === 1 ? 0x78e3c2 : 0x7cc8ff,
+      color: f === 1 ? 0xb0d9ff : 0xdce4ee,
       side: T.DoubleSide, transparent: true, opacity: f === 1 ? 0.88 : 0.42, depthWrite: false,
     })
   );
@@ -54110,7 +54148,7 @@ const boneJoints = [];
 for (let j = 0; j < bonePtsCount; j++) {
   const s = new T.Mesh(
     new T.SphereGeometry(j === 5 ? 2.6 : (j === 0 ? 3.2 : 1.9), 14, 14),
-    new T.MeshBasicMaterial({ color: j === 5 ? 0x78e3c2 : 0xb0d9ff, depthTest: false })
+    new T.MeshBasicMaterial({ color: 0xb0d9ff, depthTest: false })
   );
   s.renderOrder = 6;
   fxGroup.add(s);
@@ -54122,7 +54160,7 @@ const gradPulses = [];
 for (let p = 0; p < 3; p++) {
   const s = new T.Mesh(
     new T.SphereGeometry(3.3, 14, 14),
-    new T.MeshBasicMaterial({ color: 0xffd47d, transparent: true, opacity: 0.95, depthTest: false })
+    new T.MeshBasicMaterial({ color: 0xf7f7f7, transparent: true, opacity: 0.95, depthTest: false })
   );
   s.renderOrder = 8;
   s.visible = false;
@@ -54602,7 +54640,7 @@ const st = {
   mode: 'forward',     // 'forward' | 'backward'
   wmMode: 'fk',        // 'fk' | 'nofk'
 
-  // Forward mode state: smooth multi-key tour across 11 white keys (D6..A4) + varying wrist angles!
+  // Forward mode state: smooth multi-key tour across 8 white keys (C6..C5) + varying wrist angles!
   fwdKeyIdx: 56,
   fwdTrainN: 16,       // 16 touches | 120 touches (both real 2-layer MLPs retrain live!)
   fwdTipX: 0,
@@ -54613,7 +54651,6 @@ const st = {
   fwdTourIdx: 0,
   fwdTourClock: 0,
   fwdManualWrist: false,
-  fwdAutoTimer: 0,
 
   // Backward mode state (silky 60fps continuous ODE gradient flow!)
   targetIdx: 58,       // Target G5 (unseen blue key!)
@@ -54711,6 +54748,65 @@ function setForwardKey(keyIdx, wristDeg = null) {
   }
 }
 
+// Project labels above the gaps between black keys as the camera rotates.
+const notes = $('#notes'), markers = $('#markers');
+function chooseNote(idx) {
+  st.autoAB = false;
+  st.playing = true;
+  if (st.mode === 'forward') {
+    st.fwdManualWrist = true;
+    st.fwdTourClock = 0;
+    setForwardKey(idx);
+  } else resetBackward(idx);
+  syncUI();
+}
+const labels = PLAY_KEYS.map(k => {
+  const button = document.createElement('button');
+  button.textContent = k.name;
+  button.addEventListener('click', () => chooseNote(k.idx));
+  button.addEventListener('keydown', e => {
+    if (!['ArrowLeft','ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    const next = e.key === 'ArrowLeft' ? button.previousElementSibling : button.nextElementSibling;
+    next?.focus();
+  });
+  notes.append(button);
+  const dot = document.createElement('i');
+  markers.append(dot);
+  const edge = side => {
+    const i = k.idx + side;
+    if (!data.black[i]) return k.x + side * 11.25;
+    return data.keys[i][1] * 1000 - 176.25 - side * 5.575;
+  };
+  return {k, button, dot, x: (edge(-1) + edge(1)) / 2, point: V()};
+});
+function placeNotes(selected, error) {
+  let gap = Infinity;
+  for (let i = 0; i < labels.length; i++) {
+    const {x,point} = labels[i];
+    point.set(x, 12, -33).project(cam);
+    point.x = Math.round((point.x+1)*W/2);
+    point.y = Math.round((1-point.y)*H/2);
+    if (i) gap = Math.min(gap,point.x-labels[i-1].point.x);
+  }
+  const compact = W < 540 || gap < 29 || labels.some(({point}) => point.y > H-20 || point.x < 16 || point.x > W-16);
+  notes.classList.toggle('compact',compact);
+  markers.hidden = !compact;
+  for (const {k,button,dot,point} of labels) {
+    const transform = 'translate('+point.x+'px,'+point.y+'px) translate(-50%,-50%)';
+    if (compact) {
+      point.set(k.x, 0, 22).project(cam);
+      dot.style.transform = 'translate(' + Math.round((1+point.x)*W/2) + 'px,' +
+        Math.round((1-point.y)*H/2) + 'px) translate(-50%,-50%)';
+    }
+    button.style.transform = compact ? '' : transform;
+    const value = String(selected === k.idx);
+    if (button.getAttribute('aria-pressed') !== value) button.setAttribute('aria-pressed',value);
+    button.toggleAttribute('data-error',error === k.idx);
+    button.toggleAttribute('data-hover',st.hoverKeyIdx === k.idx);
+  }
+}
+
 // --- Raycaster ---
 const raycaster = new T.Raycaster();
 const pointerNDC = new T.Vector2();
@@ -54720,7 +54816,7 @@ function pick3DKey(clientX, clientY) {
   pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointerNDC, cam);
   const hits = raycaster.intersectObjects(clickableMeshes, false);
-  return hits.length ? hits[0].object.userData.keyIdx : -1;
+  return hits[0]?.object.userData.keyIdx ?? -1;
 }
 
 // --- Top-Right Live Scientific Inspector ---
@@ -54761,17 +54857,17 @@ function drawInspector(ctxData) {
     const midX = padX + topW / 2;
     const inXs = [midX - 38, midX, midX + 38];
 
-    const drawKeyBars = (baseY, maxH, probs) => {
+    const drawKeyBars = (baseY, maxH, probs, best) => {
       for (let ki = 0; ki < K; ki++) {
         const x = bx0 + ki * (barW + gap);
         const p = probs[ki];
         const isTrue = ki === trueSlot;
-        const isWrongFire = !isTrue && p >= 0.42;
+        const isWrongFire = trueSlot !== -1 && !isTrue && ki === best;
         const bh = Math.max(2, p * maxH);
         wmCtx.fillStyle = '#232326';
         wmCtx.fillRect(x, baseY - maxH, barW, maxH);
         wmCtx.fillStyle = isTrue
-          ? (p >= 0.42 ? MINT : '#636369')
+          ? (p >= 0.42 ? BLUE : '#636369')
           : (isWrongFire ? CORAL : '#49494e');
         wmCtx.fillRect(x, baseY - bh, barW, bh);
         if (isTrue) {
@@ -54803,7 +54899,7 @@ function drawInspector(ctxData) {
 
       const top = topPredictedKey(probs);
       const verdict = trueSlot === -1 ? '·' : (top.slot === trueSlot ? `${top.key.name} ✓` : (top.key ? `${top.key.name} ✗` : 'None ✗'));
-      const vCol = trueSlot === -1 ? MUTED : (top.slot === trueSlot ? MINT : CORAL);
+      const vCol = trueSlot === -1 ? MUTED : (top.slot === trueSlot ? BLUE : CORAL);
       wmCtx.textAlign = 'right';
       wmCtx.fillStyle = vCol;
       wmCtx.font = '600 11.5px "DM Sans", sans-serif';
@@ -54819,9 +54915,9 @@ function drawInspector(ctxData) {
       // Subtle curved convergence from 3 joints -> pill
       for (let i = 0; i < 3; i++) {
         const g = clamp(0.28 + Math.abs(mlpIn[i]) * 0.72, 0.28, 1);
-        wmCtx.strokeStyle = isFKCard
+        wmCtx.strokeStyle = active
           ? `rgba(176,217,255,${(0.22 + g * 0.35).toFixed(2)})`
-          : `rgba(255,157,141,${(0.18 + g * 0.35).toFixed(2)})`;
+          : `rgba(204,207,218,${(0.18 + g * 0.35).toFixed(2)})`;
         wmCtx.lineWidth = 1.1;
         wmCtx.beginPath();
         wmCtx.moveTo(inXs[i], inY + 3.5);
@@ -54830,9 +54926,9 @@ function drawInspector(ctxData) {
 
         // Joint dot
         wmCtx.beginPath(); wmCtx.arc(inXs[i], inY, 3.6, 0, Math.PI * 2);
-        wmCtx.fillStyle = isFKCard
+        wmCtx.fillStyle = active
           ? `rgba(176,217,255,${g.toFixed(2)})`
-          : `rgba(255,157,141,${g.toFixed(2)})`;
+          : `rgba(204,207,218,${g.toFixed(2)})`;
         wmCtx.fill();
       }
 
@@ -54842,12 +54938,12 @@ function drawInspector(ctxData) {
           const p = probs[ki];
           const kx = keyX(ki);
           const isTrue = ki === trueSlot;
-          const isWrong = !isTrue && p >= 0.42;
-          const hot = p >= 0.35;
+          const isWrong = trueSlot !== -1 && !isTrue && ki === top.slot;
+          const hot = p >= 0.42;
           wmCtx.strokeStyle = isWrong
             ? `rgba(255,157,141,${(0.35 + p * 0.6).toFixed(2)})`
             : (isTrue && hot
-                ? `rgba(120,227,194,${(0.35 + p * 0.6).toFixed(2)})`
+                ? `rgba(176,217,255,${(0.35 + p * 0.6).toFixed(2)})`
                 : 'rgba(148,163,184,0.14)');
           wmCtx.lineWidth = hot ? (1.1 + p * 1.1) : 0.9;
           wmCtx.beginPath();
@@ -54861,7 +54957,7 @@ function drawInspector(ctxData) {
         }
       } else {
         const busY = (pillY + barTopY) / 2 + 1;
-        wmCtx.strokeStyle = 'rgba(120,227,194,0.20)';
+        wmCtx.strokeStyle = 'rgba(176,217,255,0.20)';
         wmCtx.lineWidth = 1;
         wmCtx.beginPath();
         wmCtx.moveTo(midX, pillY + 7.5);
@@ -54873,8 +54969,9 @@ function drawInspector(ctxData) {
         for (let ki = 0; ki < K; ki++) {
           const kx = keyX(ki);
           const p = probs[ki];
-          const hot = p >= 0.42;
-          wmCtx.strokeStyle = hot ? MINT : 'rgba(120,227,194,0.16)';
+          const hot = ki === top.slot && trueSlot !== -1;
+          const hotColor = ki === trueSlot ? BLUE : CORAL;
+          wmCtx.strokeStyle = hot ? hotColor : 'rgba(176,217,255,0.16)';
           wmCtx.lineWidth = hot ? 2.0 : 0.9;
           wmCtx.beginPath();
           wmCtx.moveTo(kx, busY);
@@ -54882,7 +54979,7 @@ function drawInspector(ctxData) {
           wmCtx.stroke();
           if (hot) {
             // Also highlight the exact path from FK pill along the bus to the active key!
-            wmCtx.strokeStyle = MINT;
+            wmCtx.strokeStyle = hotColor;
             wmCtx.lineWidth = 1.8;
             wmCtx.beginPath();
             wmCtx.moveTo(midX, pillY + 7.5);
@@ -54895,22 +54992,22 @@ function drawInspector(ctxData) {
 
       // Sleek matte center capsule pill (drawn crisp over lines)
       const pw = 88, ph = 15, px = midX - pw / 2, py = pillY - 7.5;
-      wmCtx.fillStyle = isFKCard ? 'rgba(14,32,29,0.96)' : 'rgba(30,20,22,0.96)';
-      wmCtx.strokeStyle = isFKCard ? 'rgba(120,227,194,0.65)' : 'rgba(255,157,141,0.55)';
+      wmCtx.fillStyle = active ? '#192635' : '#202125';
+      wmCtx.strokeStyle = active ? '#7299bb' : '#5c6067';
       wmCtx.lineWidth = 1;
       wmCtx.beginPath();
       wmCtx.roundRect(px, py, pw, ph, 7.5);
       wmCtx.fill(); wmCtx.stroke();
-      wmCtx.fillStyle = isFKCard ? MINT : CORAL;
+      wmCtx.fillStyle = accent;
       wmCtx.font = '600 10px "DM Sans", sans-serif';
       wmCtx.textAlign = 'center';
       wmCtx.fillText(pillLabel, midX, pillY + 3.4);
 
-      drawKeyBars(barBaseY, barBaseY - barTopY, probs);
+      drawKeyBars(barBaseY, barBaseY - barTopY, probs, top.slot);
     };
 
-    drawMinimalCard(topY, 'Without FK', 'Joint MLP', fwdAccMLP, !useFK, CORAL, mlpProbs, false);
-    drawMinimalCard(botY, 'With FK', 'Shared MLP', fwdAccFK, useFK, MINT, fkProbs, true);
+    drawMinimalCard(topY, 'Without FK', 'Joint MLP', fwdAccMLP, !useFK, useFK ? PAPER : BLUE, mlpProbs, false);
+    drawMinimalCard(botY, 'With FK', 'Shared MLP', fwdAccFK, useFK, useFK ? BLUE : PAPER, fkProbs, true);
   } else {
     const topH = 132;
     wmCtx.fillStyle = '#141416';
@@ -54924,7 +55021,7 @@ function drawInspector(ctxData) {
     const frac = clamp((st.bwdTime - st.bwdHoldStart) / st.bwdDuration, 0, 1);
 
     // Top panel: Live Gradient Signal Breakdown (Fair & Crystal Clear!)
-    wmCtx.fillStyle = useFK ? MINT : CORAL;
+    wmCtx.fillStyle = useFK ? BLUE : PAPER;
     wmCtx.font = '600 11.5px "DM Sans", sans-serif';
     wmCtx.textAlign = 'left';
     wmCtx.fillText(useFK ? 'FK CONTRIBUTION   Jᵀ ∂L/∂x' : 'DIRECT JOINT GRADIENT', padX + 8, topY + 15);
@@ -54950,8 +55047,8 @@ function drawInspector(ctxData) {
     const hasT = keyHasTrainData(tk.idx);
     const pullVal = useFK ? clamp(evalRes.pullStrength, 0.12, 0.96) : (hasT ? clamp(evalRes.pullStrength, 0.05, 0.7) : 0.03);
 
-    drawBar(topY + 42, `Lift off wrong ${wk.name}`, liftVal, AMBER, 'Active');
-    drawBar(topY + 86, `Pull to target ${tk.name}`, pullVal, useFK ? MINT : (hasT ? AMBER : CORAL), useFK ? 'FK + distance' : (hasT ? 'Local' : 'Vanished'));
+    drawBar(topY + 42, `Lift off wrong ${wk.name}`, liftVal, PAPER, 'Active');
+    drawBar(topY + 86, `Pull to target ${tk.name}`, pullVal, useFK ? BLUE : (hasT ? PAPER : CORAL), useFK ? 'FK + distance' : (hasT ? 'Local' : 'Vanished'));
 
     wmCtx.fillStyle = MUTED;
     wmCtx.font = '500 10.5px "DM Sans", sans-serif';
@@ -54991,8 +55088,8 @@ function drawInspector(ctxData) {
       wmCtx.stroke();
       wmCtx.restore();
     }
-    plotCurve(st.lossHistNoFK, CORAL, true, !useFK);
-    plotCurve(st.lossHistFK, MINT, false, useFK);
+    plotCurve(st.lossHistNoFK, PAPER, true, !useFK);
+    plotCurve(st.lossHistFK, BLUE, false, useFK);
 
     const activeArr = useFK ? st.lossHistFK : st.lossHistNoFK;
     const idxNow = Math.round(frac * (activeArr.length - 1));
@@ -55000,16 +55097,16 @@ function drawInspector(ctxData) {
     const dotX = gx + frac * gw;
     const dotY = gy + gh - clamp(curL / maxL, 0, 1) * gh;
     wmCtx.beginPath(); wmCtx.arc(dotX, dotY, 4.2, 0, Math.PI * 2);
-    wmCtx.fillStyle = useFK ? MINT : CORAL; wmCtx.fill();
+    wmCtx.fillStyle = useFK ? BLUE : PAPER; wmCtx.fill();
 
     wmCtx.fillStyle = PAPER;
     wmCtx.font = '600 11.5px "DM Sans", sans-serif';
     wmCtx.textAlign = 'left';
     wmCtx.fillText('DEMO LOSS', padX + 8, botY + 14);
     wmCtx.textAlign = 'right';
-    wmCtx.fillStyle = MINT;
+    wmCtx.fillStyle = BLUE;
     wmCtx.fillText('— FK', padX + topW - 72, botY + 14);
-    wmCtx.fillStyle = CORAL;
+    wmCtx.fillStyle = PAPER;
     wmCtx.fillText('-- No FK', padX + topW - 8, botY + 14);
   }
 
@@ -55142,7 +55239,7 @@ function renderFrame() {
     const up = V(0, 1, 0);
 
     // 1. Trail (Backward only)
-    trailMat.color.setHex(useFK ? 0x78e3c2 : 0xff9d8d);
+    trailMat.color.setHex(0xe0e8f0);
     for (let i = 0; i < MAX_TRAIL; i++) {
       const seg = trailSegs[i];
       if (!isFwd && i + 1 < st.trail.length) {
@@ -55174,7 +55271,7 @@ function renderFrame() {
         const end = V(start.x + dxVec, Math.max(7, start.y + dyVec), start.z);
         const delta = end.clone().sub(start);
         const dir = delta.clone().normalize();
-        const gHex = useFK ? 0xffd47d : 0xff9d8d;
+        const gHex = 0xffffff;
         gradShaft.material.color.setHex(gHex);
         gradCone.material.color.setHex(gHex);
         gradShaft.position.copy(start).addScaledVector(delta, 0.5);
@@ -55192,7 +55289,7 @@ function renderFrame() {
     targetPillar.visible = !isFwd;
     if (!isFwd) {
       targetPillar.position.set(tk.x, 16, 24);
-      targetPillar.material.color.setHex(hitTarget ? 0x78e3c2 : 0x5ba8ff);
+      targetPillar.material.color.setHex(0x85bfff);
       targetPillar.material.opacity = hitTarget ? 0.22 : 0.14;
     }
 
@@ -55242,74 +55339,35 @@ function renderFrame() {
     }
   }
 
-  // --- Update 3D Piano Key Colors & Physical Depression ---
+  // The chosen key stays blue throughout. Coral marks only a conflicting key.
+  const selected = isFwd ? st.fwdKeyIdx : st.targetIdx;
+  const prediction = useFK ? fwdPredFK : fwdPredMLP;
+  const error = isFwd
+    ? (pose.pressed && pose.key.idx === selected && prediction.key && prediction.key.idx !== selected ? prediction.key.idx : -1)
+    : (hitWrong ? pose.key.idx : -1);
   for (const k of PLAY_KEYS) {
-    const mesh = keyMeshes.get(k.idx);
-    const pivotGrp = keys.get(k.idx);
+    const {material} = keyMeshes.get(k.idx);
     const isPressed = pose.pressed && pose.key.idx === k.idx;
-    if (isFwd) {
-      const activePred = useFK ? fwdPredFK : fwdPredMLP;
-      const isHallucinatedWrong = !useFK && pose.pressed && activePred.key && activePred.key.idx === k.idx && !isPressed;
-      if (isPressed) {
-        const predCorrect = activePred.key && activePred.key.idx === k.idx;
-        mesh.material.color.setHex(predCorrect ? 0x06be94 : 0x246bea);
-        mesh.material.emissive.setHex(predCorrect ? 0x04825c : 0x0037d9);
-        mesh.material.emissiveIntensity = 0.68;
-      } else if (isHallucinatedWrong) {
-        // Direct MLP literally hallucinated this WRONG neighboring key!
-        mesh.material.color.setHex(0xd95757);
-        mesh.material.emissive.setHex(0x8a1c1c);
-        mesh.material.emissiveIntensity = 0.56;
-      } else if (k.idx === st.hoverKeyIdx) {
-        mesh.material.color.setHex(0xdbeafe);
-        mesh.material.emissive.setHex(0x1d4ed8);
-        mesh.material.emissiveIntensity = 0.24;
-      } else {
-        mesh.material.color.setHex(0xc4c3be);
-        mesh.material.emissive.setHex(0x000000);
-        mesh.material.emissiveIntensity = 0;
-      }
-    } else {
-      const isTarget = k.idx === tk.idx;
-      if (isPressed && isTarget) {
-        mesh.material.color.setHex(0x06be94);
-        mesh.material.emissive.setHex(0x04825c);
-        mesh.material.emissiveIntensity = 0.72;
-      } else if (isPressed && !isTarget) {
-        mesh.material.color.setHex(0xd95757);
-        mesh.material.emissive.setHex(0x8a1c1c);
-        mesh.material.emissiveIntensity = 0.56;
-      } else if (isTarget) {
-        mesh.material.color.setHex(0x246bea);
-        mesh.material.emissive.setHex(0x0037d9);
-        mesh.material.emissiveIntensity = 0.58;
-      } else if (k.idx === st.hoverKeyIdx) {
-        mesh.material.color.setHex(0xdbeafe);
-        mesh.material.emissive.setHex(0x1d4ed8);
-        mesh.material.emissiveIntensity = 0.24;
-      } else {
-        mesh.material.color.setHex(0xc4c3be);
-        mesh.material.emissive.setHex(0x000000);
-        mesh.material.emissiveIntensity = 0;
-      }
-    }
-    pivotGrp.rotation.x = isPressed ? Math.atan2(Math.max(0, -pose.height), 99) : 0;
+    const chosen = k.idx === selected, wrong = k.idx === error;
+    const hover = k.idx === st.hoverKeyIdx;
+    material.color.setHex(chosen ? 0x428ddd : wrong ? 0xd95757 : hover ? 0xffffff : 0xc4c3be);
+    material.emissive.setHex(chosen ? 0x1659c6 : wrong ? 0x8a1c1c : 0x000000);
+    material.emissiveIntensity = chosen || wrong ? 0.55 : 0;
+    keys.get(k.idx).rotation.x = isPressed ? Math.atan2(Math.max(0, -pose.height), 99) : 0;
   }
-
-  kLight.color.setHex(
-    isFwd ? (useFK ? 0x78e3c2 : 0x6cb8ff) : (hitTarget ? 0x78e3c2 : (hitWrong ? 0xff9d8d : 0x6cb8ff))
-  );
+  placeNotes(selected, error);
+  kLight.color.setHex(0xf0f5ff);
   kLight.position.set(pose.tip.x, 15, 24);
   positionShadows(pose);
   renderer.render(scene, cam);
 
   // --- Inspector & Crisp Telemetry ---
   if (isFwd) {
-    const physKey = pose.pressed ? pose.key : null;
+    const physKey = pose.pressed && pose.key.idx === selected ? pose.key : null;
     drawInspector({ fwdEval, physKey });
     const wDeg = wristRad * deg;
     const wSign = wDeg >= 0 ? '+' : '';
-    const activePred = useFK ? fwdPredFK : fwdPredMLP;
+    const activePred = prediction;
     const predRight = physKey ? (activePred.key && activePred.key.idx === physKey.idx) : !activePred.key;
 
     tx($('#wrist-val'), `${wSign}${Math.round(wDeg)}°`);
@@ -55318,9 +55376,9 @@ function renderFrame() {
     tx($('#insp-title'), 'Key predictions');
     tx($('#insp-badge'), `56 test poses`);
 
-    tx($('#hud-l1'), 'Pressed');
-    tx($('#hud-b1'), physKey ? physKey.name : '—');
-    $('#hud-b1').className = 'task-badge ' + (physKey ? 'target' : 'neutral');
+    tx($('#hud-l1'), 'Selected');
+    tx($('#hud-b1'), activeKey.name);
+    $('#hud-b1').className = 'task-badge target';
     tx($('#hud-arrow'), '→');
     tx($('#hud-l2'), 'Predicted');
     tx($('#hud-b2'), !physKey ? '—' : (activePred.key ? `${activePred.key.name} ${predRight ? '✓' : '✗'}` : 'None ✗'));
@@ -55333,18 +55391,20 @@ function renderFrame() {
     tx($('#insp-title'), 'Motion correction');
     tx($('#insp-badge'), useFK ? 'With FK' : 'Without FK');
 
-    tx($('#hud-l1'), 'Start');
-    tx($('#hud-b1'), hitWrong ? `${wk.name} (wrong)` : `${wk.name} (released)`);
-    $('#hud-b1').className = 'task-badge ' + (hitWrong ? 'wrong' : 'hit');
+    tx($('#hud-l1'), 'Target');
+    tx($('#hud-b1'), tk.name);
+    $('#hud-b1').className = 'task-badge target';
     tx($('#hud-arrow'), '→');
-    tx($('#hud-l2'), 'Target');
-    tx($('#hud-b2'), hitTarget ? `${tk.name} Hit ✓` : tk.name);
-    $('#hud-b2').className = 'task-badge ' + (hitTarget ? 'hit' : 'target');
+    tx($('#hud-l2'), 'Pressed');
+    tx($('#hud-b2'), pose.pressed ? pose.key.name + (hitTarget ? ' ✓' : ' ✗') : '—');
+    $('#hud-b2').className = 'task-badge ' + (hitTarget ? 'hit' : hitWrong ? 'wrong' : 'neutral');
   }
 }
 
 function syncUI() {
   const isFwd = st.mode === 'forward';
+  const action = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click';
+  tx($('#action-hint'), action + (isFwd ? ' a labeled key' : ' a target key'));
   $('#demo-note').innerHTML = isFwd
     ? '<b>One-finger example</b> Both networks learn from the same simulated touches. Vary the wrist angle while holding a key and compare their predictions.'
     : '<b>One-finger example</b> This example optimizes the pose directly. With FK, a distance penalty supplements the key prediction loss to guide the fingertip.';
@@ -55385,13 +55445,13 @@ glCanvas.addEventListener('pointermove', e => {
 });
 glCanvas.addEventListener('pointerup', () => {
   if (st.orbitDrag && !st.orbitDrag.moved && st.orbitDrag.hitKey !== -1) {
-    st.autoAB = false;
-    st.playing = true;
-    if (st.mode === 'forward') setForwardKey(st.orbitDrag.hitKey);
-    else resetBackward(st.orbitDrag.hitKey);
-    syncUI();
+    chooseNote(st.orbitDrag.hitKey);
   }
   st.orbitDrag = null;
+});
+glCanvas.addEventListener('pointerleave', () => {
+  st.hoverKeyIdx = -1;
+  glCanvas.classList.remove('key-hover');
 });
 glCanvas.addEventListener('pointercancel', () => { st.orbitDrag = null; });
 
@@ -55401,7 +55461,7 @@ $all('[data-mode]').forEach(b => b.addEventListener('click', () => {
   if ($('#plots-panel').classList.contains('open')) $('#plots').click();
   st.playing = true;
   if (st.mode === 'backward') resetBackward(st.targetIdx);
-  else { st.fwdManualWrist = false; st.fwdAutoTimer = 0; }
+  else { st.fwdManualWrist = !st.autoAB; st.fwdTourClock = 0; }
   syncUI();
 }));
 
@@ -55409,6 +55469,7 @@ $all('[data-wm]').forEach(b => b.addEventListener('click', () => {
   st.autoAB = false;
   st.playing = true;
   st.wmMode = b.dataset.wm;
+  if (st.mode === 'forward') st.fwdManualWrist = true;
   if (st.mode === 'backward') resetBackward(st.targetIdx);
   syncUI();
 }));
@@ -55423,6 +55484,7 @@ $('#wrist-slider').addEventListener('input', e => {
 
 $all('[data-ftrain]').forEach(b => b.addEventListener('click', () => {
   st.autoAB = false;
+  st.fwdManualWrist = true;
   st.fwdTrainN = Number(b.dataset.ftrain);
   trainForwardModels(st.fwdTrainN);
   syncUI();
@@ -55443,7 +55505,7 @@ $('#btn-rerun').addEventListener('click', () => {
   syncUI();
 });
 $('#btn-rays').addEventListener('click', () => { st.showRays = !st.showRays; syncUI(); });
-$('#btn-auto').addEventListener('click', () => { st.autoAB = !st.autoAB; if (st.autoAB) { st.fwdManualWrist = false; st.playing = true; } st.fwdAutoTimer = 0; syncUI(); });
+$('#btn-auto').addEventListener('click', () => { st.autoAB = !st.autoAB; st.fwdManualWrist = !st.autoAB; if (st.autoAB) { st.fwdTourClock = 0; st.playing = true; } syncUI(); });
 $('#btn-play').addEventListener('click', () => { st.playing = !st.playing; syncUI(); });
 $('#btn-cam').addEventListener('click', () => {
   st.viewIdx = (st.viewIdx + 1) % CAM_VIEWS.length;
