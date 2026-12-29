@@ -14,3 +14,6 @@ __pycache__/
 
 # Local-only interactive demonstration.
 /dist/local-fk/
+
+# Retain non-checkpoint recordings locally only.
+/dist/assets/waltz-rl/R[012][12346789].mp4

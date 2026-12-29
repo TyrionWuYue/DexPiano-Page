@@ -77,7 +77,9 @@
       if (video === standby) return;
       claimSound(video);
       pausedByUser.delete(video);
-      videos.filter(v => v !== video).forEach(v => v.pause());
+      // The two muted hardware views are one synchronized player.
+      const pair = video.closest('#comparison');
+      videos.filter(v => v !== video && !pair?.contains(v)).forEach(v => v.pause());
     });
     video.addEventListener('pause', () => {
       if (video === standby) return;
@@ -188,17 +190,7 @@
     auto.observe(camera);
   }
   auto.observe($('round-loop'));
-  auto.observe($('film'));
   auto.observe($('mapping-video'));
-  // A newly selected piece has its own film, even when the previous one was paused.
-  $('film').addEventListener('emptied', () => pausedByUser.delete($('film')));
-  const trial = $('trial');
-  new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting || trial.paused) return;
-    // A heatmap jump may have already scrolled the player back into view.
-    const bounds = trial.getBoundingClientRect();
-    if (bounds.bottom <= 0 || bounds.top >= innerHeight) trial.pause();
-  }).observe(trial);
 
   const list = window.repertoire;
   const seen = [];

@@ -47,50 +47,44 @@ window.repertoire = [
   };
 });
 
-// One entry per hardware session. Keep the recordings in round order, starting at R00.
-// Metrics and the slow-motion case study are optional and belong to this piece alone.
+// Scores cover every update. Only the listed checkpoints have a camera replay.
+function hardwareSession(folder, data, checkpoints, options) {
+  const root = 'assets/' + folder + '/';
+  return {
+    ...options, checkpoints, passageSeconds: 2,
+    videos: checkpoints.map(n => root + 'R' + String(n).padStart(2, '0') + '.mp4'),
+    poster: root + 'poster.jpg',
+    lights: root + 'lights.png',
+    history: data.rounds.map(round => round.f1),
+    metrics: {
+      rounds: checkpoints.map(n => data.rounds[n]),
+      segments: data.segments.map(row => checkpoints.map(n => row[n])),
+    },
+    study: { ...options.study, poster: root + 'film.jpg', video: root + options.study.video },
+  };
+}
+
 window.rlSessions = [
-  {
-    id: 'minute-waltz', piece: 'Minute Waltz',
-    composer: 'Frédéric Chopin',
-    videos: Array.from({length: 31}, (_, i) => `assets/waltz-rl/R${String(i).padStart(2, '0')}.mp4`),
-    poster: 'assets/waltz-rl/poster.jpg',
-    metrics: window.roundData,
-    passageSeconds: 2,
-    duration: 30,
-    start: 24,
-    study: {
-      rounds: [0, 5, 30],
-      text: 'A 65 ms release separates two strikes on F3 that once sounded as one.',
-      video: 'assets/waltz-rl/two-strikes.mp4',
-      poster: 'assets/waltz-rl/film.jpg',
-      chapters: [
-        {label: 'Play from start', at: 0},
-        {label: 'First strike', at: 5.3},
-        {label: 'Release', at: 8.1},
-        {label: 'Final release', at: 11.4},
-      ],
+  hardwareSession('waltz-rl', window.roundData, [0, 5, 10, 15, 20, 25, 30], {
+    id: 'minute-waltz', piece: 'Minute Waltz', duration: 30, start: 24,
+    study: { video: 'two-strikes.mp4', length: '0:18', caption: 'F3 · 65 ms release' },
+    camera: {
+      width: 1140, height: 276, fps: 60, offset: -.017, first: 21, last: 69,
+      back: 44, front: 229, blackTop: 103, halfWidth: 8,
+      whiteBack: [663, 28.4, .022], whiteFront: [672, 32.7, .028],
+      blackBack: [974, 939, 903, 850, 814, 763, 728, 693, 639, 604, 551, 518, 483, 431, 397, 347, 313, 280, 224, 189, 137],
+      blackFront: [1003, 965, 928, 872, 834, 776, 738, 701, 643, 604, 546, 510, 472, 417, 380, 325, 288, 249, 190, 152, 96],
     },
-  },
-  {
-    id: 'winter-wind', piece: 'Winter Wind', composer: 'Frédéric Chopin · Op. 25 No. 11',
-    videos: Array.from({length: 6}, (_, i) => 'assets/winter-wind-rl/R0' + i + '.mp4'),
-    poster: 'assets/winter-wind-rl/poster.jpg',
-    metrics: window.winterWindData,
-    passageSeconds: 2,
-    duration: 60,
-    start: 38,
-    study: {
-      rounds: [0, 2, 5],
-      text: 'The right hand hits one, then two, then all three notes in a 0.2 s passage.',
-      video: 'assets/winter-wind-rl/right-hand.mp4',
-      poster: 'assets/winter-wind-rl/film.jpg',
-      chapters: [
-        {label: 'Play from start', at: 0},
-        {label: 'G5', at: 5.1},
-        {label: 'A6', at: 7.1},
-        {label: 'C6', at: 9.2},
-      ],
+  }),
+  hardwareSession('winter-wind-rl', window.winterWindData, [0, 1, 2, 3, 4, 5], {
+    id: 'winter-wind', piece: 'Winter Wind', duration: 60, start: 38,
+    study: { video: 'right-hand.mp4', length: '0:16', caption: 'Right hand · 3 notes in 0.2 s' },
+    camera: {
+      width: 1536, height: 312, fps: 30, offset: 0, first: 15, last: 80,
+      back: 82, front: 255, blackTop: 140, halfWidth: 10.5,
+      whiteBack: [978, 38.1, .032], whiteFront: [1004, 43.35, .046],
+      blackBack: [1524, 1475, 1400, 1355, 1308, 1236, 1187, 1114, 1068, 1022, 951, 904, 835, 789, 744, 674, 626, 557, 511, 465, 396, 347, 278, 231, 186, 118, 73],
+      blackFront: [1578, 1525, 1451, 1400, 1350, 1273, 1221, 1143, 1092, 1043, 968, 915, 839, 790, 741, 663, 614, 536, 488, 438, 362, 313, 237, 189, 141, 67, 17],
     },
-  },
+  }),
 ];

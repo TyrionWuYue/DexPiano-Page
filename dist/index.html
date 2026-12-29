@@ -221,81 +221,58 @@
             </li>
           </ol>
         </div>
-        <div class="lab" id="rounds">
+        <section id="rounds" aria-label="Learning across rounds">
           <div class="piece-bar">
             <div id="rl-piece" role="group" aria-label="Select a piece"></div>
-            <span id="session-info" aria-live="polite"></span>
-            <a href="#case-study" id="case-link"><svg aria-hidden="true"><use href="#play"/></svg>Case Study</a>
+            <div class="key-legend"><small>Where rounds differ</small><span>Correct</span><span>Error</span></div>
           </div>
-          <section id="round-report" aria-label="Learning across rounds">
-            <div class="deck">
-              <div class="deck-head">
-                <div class="round-select">
-                  <button id="back" aria-label="Previous round">‹</button>
-                  <select id="round" aria-label="Choose a hardware round"></select>
-                  <button id="forward" aria-label="Next round">›</button>
-                </div>
-                <span id="status" role="status"></span>
-                <label>Compare with <select id="baseline" aria-label="Compare with"><option value="first">Round 00</option><option value="last">Previous</option></select></label>
-              </div>
-              <video id="trial" loading="lazy" preload="none" playsinline controls></video>
-              <div class="deck-tools">
-                <div id="takes" role="group" aria-label="Jump to a round"></div>
-                <div class="play-modes">
-                  <button id="ab" title="Compare this passage in two rounds">Replay A/B</button>
-                  <button id="sweep">Play all rounds</button>
-                </div>
-              </div>
-            </div>
-            <div class="trial-details">
-              <section class="case" id="case-study" aria-labelledby="case-title" hidden>
-                <div class="case-intro">
-                  <div class="case-heading">
-                    <h3 id="case-title">Case Study</h3>
-                    <span id="case-rounds"></span>
-                  </div>
-                  <p id="case-copy"></p>
-                </div>
-                <figure class="spotlight">
-                  <video id="film" aria-describedby="case-rounds case-copy" loading="lazy" muted playsinline controls preload="none"></video>
-                  <div id="chapters" role="group" aria-label="Review a moment in slow motion"></div>
-                </figure>
-              </section>
-              <div class="charts measured">
-                <section aria-label="Micro-F1 by round">
-                  <div class="score-line">
-                    <h3>Micro-F1 by round</h3>
-                    <div class="score-values"><strong id="score"></strong><span id="delta"></span></div>
-                  </div>
-                  <div class="plot">
-                    <div id="axis"></div>
-                    <div id="chart" role="group" aria-label="Select a round on the learning curve"></div>
-                  </div>
-                </section>
-                <section class="stat-column">
-                  <div class="stat-heading">
-                    <h3>Full trial</h3>
-                    <details class="metric-help">
-                      <summary aria-label="How scores are calculated" title="How scores are calculated">i</summary>
-                      <p>Each piece shows one session. R00 is the baseline. Micro-F1 counts all 88 keys at 60 Hz, so a held note spans multiple frames.</p>
-                    </details>
-                    <span id="pair"></span>
-                  </div>
-                  <dl id="metrics"></dl>
-                </section>
-              </div>
-            </div>
-            <section id="passages" class="measured progress" aria-labelledby="map-title">
-              <div class="map-head">
-                <h3 id="map-title">Progress by passage</h3>
-                <span id="improved"></span>
-                <span class="scale">−12 <i></i> +12 pp vs. R00</span>
-              </div>
-              <p id="cell-info" aria-live="polite"></p>
-              <div class="map-scroll"><div id="heatmap"></div></div>
+          <button id="comparison" aria-label="Play synchronized recordings">
+            <span class="take">
+              <span class="recording"><video id="reference" playsinline muted preload="none"></video><canvas aria-hidden="true"></canvas></span>
+              <span class="score"><b>Round 00</b><strong id="initial-f1"></strong><small></small></span>
+            </span>
+            <span class="take">
+              <span class="recording"><video id="trial" playsinline muted preload="none"></video><canvas aria-hidden="true"></canvas></span>
+              <span class="score"><b id="trial-round"></b><strong id="trial-f1"></strong><small></small></span>
+            </span>
+            <span class="paused" aria-hidden="true"><svg><use href="#play"/></svg></span>
+          </button>
+          <div class="round-details">
+            <section id="passages" aria-label="Progress by passage">
+              <div class="passage-summary"><div>Passage F1 <span>vs. R00</span></div><output id="passage-change"></output></div>
+              <div id="heatmap" role="group" aria-label="Play a round and passage"></div>
+              <div id="time-ticks"></div>
             </section>
-          </section>
-        </div>
+            <button id="case-link" aria-haspopup="dialog" aria-controls="case-study">
+              <span class="case-label">Case Study <small></small></span>
+              <span class="thumbnail"><svg aria-hidden="true"><use href="#play"/></svg></span>
+              <span id="case-caption"></span>
+            </button>
+          </div>
+          <div class="trial-summary">
+            <section>
+              <div class="report-head"><h3>Micro-F1 by round</h3><span id="totals"></span><span id="delta"></span></div>
+              <svg id="curve" role="img" aria-label="Micro-F1 across all rounds"></svg>
+            </section>
+            <section>
+              <div class="report-head">
+                <h3>Full trial</h3>
+                <details class="metric-help">
+                  <summary aria-label="How scores are calculated">i</summary>
+                  <p>Highlights show visible keys where the two rounds differ in accuracy against the MIDI target. Scores cover all 88 keys at 60 Hz. Each extra or missed key counts once per frame. Changes use unrounded scores.</p>
+                </details>
+                <span id="pair"></span>
+              </div>
+              <dl id="metrics"></dl>
+            </section>
+          </div>
+          <dialog id="case-study" aria-labelledby="case-title">
+            <div class="case-title"><h3 id="case-title">Case Study</h3><span id="case-piece"></span>
+              <button aria-label="Close case study"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3L17 17M17 3L3 17"/></svg></button>
+            </div>
+            <video id="film" controls playsinline preload="none"></video>
+          </dialog>
+        </section>
       </div>
     </section>
 
