@@ -373,7 +373,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 .model-copy h3 span::before { content: "·"; color: var(--muted); padding-inline: .35em .5em }
 .model-copy p { font-size: clamp(15px,1.08vw,17px); line-height: 1.53; margin-top: 7px; color: #c1c8d2; text-wrap: pretty }
 #hand-demo {
-  display: block; width: 100%; height: clamp(530px, min(51vw, 70vh), 700px);
+  display: block; width: 100%; height: calc(clamp(435px, min(51vw, 70vh) - 95px, 605px) + var(--fk-note-height, 95px));
   border: 0; border-radius: 17px; background: var(--bg); color-scheme: dark;
 }
 @media (max-width: 900px) {
@@ -381,10 +381,10 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .model-copy p { margin-top: 4px; font-size: 15px }
 }
 @media (min-width: 721px) and (max-width: 780px) {
-  #hand-demo { height: 604px }
+  #hand-demo { height: calc(470px + var(--fk-note-height, 134px)) }
 }
 @media (max-width: 720px) {
-  #hand-demo { margin-inline: -3vw; width: calc(100% + 6vw); height: clamp(604px, 114vw, 630px); border-radius: 12px }
+  #hand-demo { margin-inline: -3vw; width: calc(100% + 6vw); height: calc(clamp(450px, 114vw - 154px, 476px) + var(--fk-note-height, 154px)); border-radius: 12px }
   .model-copy h3 span { font-size: 14px }
 }
 @media (max-width: 360px) {

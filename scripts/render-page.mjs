@@ -1,4 +1,5 @@
 // Shared by the local preview and GitHub Pages. Keep the source files separate.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8');
@@ -8,7 +9,10 @@ if (!pageSource.includes('src="fk/index.html"') ||
     !existsSync(new URL('../dist/fk/index.html', import.meta.url))) {
   throw new Error('Missing the interactive world model demo or its iframe');
 }
+// The iframe is cached separately from the main page.
+const demoHash = createHash('sha256').update(read('fk/index.html')).digest('hex').slice(0, 10);
 const page = pageSource
+  .replace('src="fk/index.html"', `src="fk/index.html?content=${demoHash}"`)
   .replace('<link rel="stylesheet" href="styles.css">', () => '<style>\n' + read('styles.css') + '</style>')
   .replace(/<script defer src="([\w./-]+\.js)"><\/script>/g, (_, path) => {
     const source = read(path);

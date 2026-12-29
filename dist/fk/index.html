@@ -56,8 +56,18 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
 .insp-head{padding:0 15px;justify-content:space-between;flex:none;height:44px;padding-top:6px;font-weight:600;font-size:15px}
 #insp-badge{color:var(--muted);font-weight:450;font-size:12px}
 #wm-canvas{width:100%;flex:1;min-height:0;display:block}
-#demo-note{grid-area:note;border-top:1px solid var(--line);padding:14px 21px;font-size:14px;line-height:1.48;color:#bdbdc1}
-#demo-note b{color:var(--paper);font-weight:600;margin-right:12px}
+#demo-note{grid-area:note;display:grid;grid-template-columns:1fr 1fr;gap:17px 4%;border-top:1px solid var(--line);padding:18px 22px 21px;font-size:clamp(14px,1.18vw,16px);line-height:1.52;color:#c1c8d2}
+#demo-note>p{grid-column:1/-1}
+#demo-note strong,#demo-note h3{color:var(--paper);font-weight:600}
+#demo-note h3{font-size:1.08em;line-height:1.35;margin:0 0 6px;text-wrap:balance}
+#demo-note h3 span:first-child{color:var(--blue);margin-right:.6em}
+#demo-note p{margin:0;text-wrap:pretty}
+#demo-note section{display:flex;flex-direction:column}
+#demo-note .try{margin-top:auto;padding-top:.65em;color:#b6bcc4;font-style:italic}
+#demo-note .blue{color:var(--blue)}
+#demo-note .red{color:var(--coral)}
+body{overflow-y:auto}
+.shell{min-height:calc(420px + var(--note-height,0px))}
 #err{display:none;position:absolute;inset:0;place-content:center;background:var(--bg);z-index:10}
 @media(max-width:1080px){
  .controls,.controls>div{gap:12px}
@@ -83,7 +93,7 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
  .insp-head{height:36px;padding-top:2px}
  .controls{gap:20px}
  .guides span{display:inline}
- #demo-note{font-size:13px;padding:11px 14px}
+ #demo-note{padding:16px;gap:14px 3%}
 }
 @media(max-width:680px){
  .shell{grid-template-rows:94px minmax(0,1fr) 40px 90px auto}
@@ -103,8 +113,7 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
  .controls .switch button{padding:0 7px}
  label{flex:1;min-width:0;font-size:12px}
  input{width:0;min-width:40px;flex:1}
- #demo-note{padding:9px 12px;font-size:12.5px;line-height:1.4;min-height:74px}
- #demo-note b{margin-right:6px}
+ #demo-note{grid-template-columns:1fr;padding:16px 14px 19px;gap:17px}
  .readout{gap:6px}
  .insp-head{font-size:14px}
 }
@@ -114,7 +123,6 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
  .readout{font-size:12px;gap:5px}
  .task-badge{font-size:13px}
  .switch button{padding:0 7px}
- #demo-note{font-size:12px}
 }
 /* Keep the instruction above the keybed and the feedback below it. */
 #stage{--shade:#101115e8}
@@ -211,7 +219,19 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
    <button id="btn-rerun"><svg viewBox="0 0 24 24"><path d="M3 9a9 9 0 1 1 2 9M3 3v6h6"/></svg>Replay</button>
   </div>
  </div>
- <div id="demo-note"></div>
+ <div id="demo-note">
+  <p><strong>A toy example.</strong> We build a simplified system with <strong>1 finger, 8 keys, and 3 DoF</strong> and train two predictors on the same <strong>16 or 120 simulated touches</strong> (a much easier task than learning from sparse interactions in our real-world 88-key, 56-DoF system). With FK, a shared MLP predicts key activation from fingertip geometry. Without FK, an MLP predicts it directly from joint states.</p>
+  <section>
+   <h3><span>Forward</span> Why learn what we can already compute?</h3>
+   <p>Without FK, the network must learn complex kinematic relationships from sparse interactions. FK provides these relationships analytically, enabling <strong>more accurate imagined rollouts</strong>.</p>
+   <p class="try">Try pressing <span class="blue">F5 (blue)</span> and rotating the wrist. Can both models still predict the correct key? <span class="red">Red</span> indicates a wrong prediction.</p>
+  </section>
+  <section>
+   <h3><span>Backward</span> What can a wrong note teach us?</h3>
+   <p>A tiny error in predicted hand motion can produce an entirely different note. Differentiable FK allows gradients from key prediction errors to flow back to the robot-state prediction head, <strong>turning binary MIDI feedback into additional supervision for robot dynamics</strong>.</p>
+   <p class="try">Select a target key <span class="blue">(blue)</span> and watch the hand correct a wrong press <span class="red">(red)</span>. Compare the gradient signals with and without FK.</p>
+  </section>
+ </div>
  <div id="err" role="alert"></div>
 </article>
 <script>
@@ -55405,9 +55425,6 @@ function syncUI() {
   const isFwd = st.mode === 'forward';
   const action = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click';
   tx($('#action-hint'), action + (isFwd ? ' a labeled key' : ' a target key'));
-  $('#demo-note').innerHTML = isFwd
-    ? '<b>One-finger example</b> Both networks learn from the same simulated touches. Vary the wrist angle while holding a key and compare their predictions.'
-    : '<b>One-finger example</b> This example optimizes the pose directly. With FK, a distance penalty supplements the key prediction loss to guide the fingertip.';
   $('#btn-rays').setAttribute('aria-pressed',String(st.showRays));
   $('#btn-auto').setAttribute('aria-pressed', String(st.autoAB));
   $all('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode)));
@@ -55560,6 +55577,12 @@ window.__simSet = (opts) => {
   renderFrame();
 };
 
+// Reserve the caption's actual height without shrinking the interactive view.
+new ResizeObserver(([entry]) => {
+  const height = Math.ceil(entry.target.getBoundingClientRect().height) + 'px';
+  document.documentElement.style.setProperty('--note-height', height);
+  window.frameElement?.style.setProperty('--fk-note-height', height);
+}).observe($('#demo-note'));
 new ResizeObserver(resize).observe(glCanvas);
 new IntersectionObserver(([v]) => { st.visible = v.isIntersecting; }, { threshold: 0.1 }).observe(stage);
 
