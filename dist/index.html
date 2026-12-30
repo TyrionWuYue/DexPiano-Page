@@ -260,7 +260,7 @@
           </div>
           <div class="piece-bar">
             <div id="rl-piece" role="group" aria-label="Select a piece"></div>
-            <div class="key-legend"><small>Where rounds differ</small><span>Correct</span><span>Error</span></div>
+            <div class="key-legend"><small>vs. MIDI target</small><span>Correct</span><span>Missed or extra</span></div>
           </div>
           <button id="comparison" aria-label="Play synchronized recordings">
             <span class="take">
@@ -295,7 +295,7 @@
                 <h3>Full trial</h3>
                 <details class="metric-help">
                   <summary aria-label="How scores are calculated">i</summary>
-                  <p>Highlights show visible keys where the two rounds differ in accuracy against the MIDI target. Scores cover all 88 keys at 60 Hz. Each extra or missed key counts once per frame. Changes use unrounded scores.</p>
+                  <p>Each replay compares visible keys with the MIDI target. Green marks correct presses. Red marks missed or extra presses. Scores cover all 88 keys at 60 Hz. Each extra or missed key counts once per frame. Changes use unrounded scores.</p>
                 </details>
                 <span id="pair"></span>
               </div>

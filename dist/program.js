@@ -54,7 +54,7 @@ function hardwareSession(folder, data, checkpoints, options) {
     ...options, checkpoints, passageSeconds: 2,
     videos: checkpoints.map(n => root + 'R' + String(n).padStart(2, '0') + '.mp4'),
     poster: root + 'poster.jpg',
-    lights: root + 'lights.png',
+    lights: root + 'lights.png?per-round',
     history: data.rounds.map(round => round.f1),
     metrics: {
       rounds: checkpoints.map(n => data.rounds[n]),

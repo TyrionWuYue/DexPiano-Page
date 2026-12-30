@@ -78,13 +78,15 @@
     return frame => {
       for (const {ctx} of contexts) ctx.clearRect(0,0,width,height);
       if (!pixels || frame < 0) return;
-      const offset = Math.min(frame, strip.height-1)*strip.width + (index-1)*faces.length;
-      for (let key = 0; key < faces.length; key++) {
-        const pos = (offset+key)*4;
-        if (!pixels[pos+3]) continue;
-        const {raised,path} = faces[key];
-        contexts.forEach(({ctx,inks},view) => {
-          const good = (pixels[pos+1] > pixels[pos]) === Boolean(view);
+      // Each recording has its own MIDI comparison, including Round 0.
+      const row = Math.min(frame, strip.height-1)*strip.width;
+      contexts.forEach(({ctx,inks},view) => {
+        const offset = row + (view === 0 ? 0 : index)*faces.length;
+        for (let key = 0; key < faces.length; key++) {
+          const pos = (offset+key)*4;
+          if (!pixels[pos+3]) continue;
+          const {raised,path} = faces[key];
+          const good = pixels[pos+1] > pixels[pos];
           ctx.save();
           if (!raised) ctx.clip(whiteMask,'evenodd');
           ctx.fillStyle = inks[Number(good)];
@@ -93,8 +95,8 @@
           ctx.fillStyle = good ? '#58ffa5' : '#ff7262';
           ctx.fillRect(0,front-7,width,7);
           ctx.restore();
-        });
-      }
+        }
+      });
     };
   }
 
