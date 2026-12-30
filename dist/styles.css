@@ -129,7 +129,6 @@ dialog { border: 0; color: white; background: transparent; max-width: none; max-
 dialog::backdrop { background: #030507f7 }
 #close { position: fixed; top: 16px; right: 16px; background: #121418bb; z-index: 1 }
 #screen video { width: min(100vw, 93dvh); aspect-ratio: 1; display: block }
-#performances { padding-bottom: clamp(38px, 4vw, 72px) }
 .section-head { padding-top: calc(var(--gap)*.75); margin-bottom: 30px }
 .section-intro { max-width: 1120px; margin-inline: auto; text-align: center; text-wrap: balance }
 .section-motivation {
@@ -150,7 +149,9 @@ dialog::backdrop { background: #030507f7 }
 }
 .section-insight strong { color: var(--blue); font-weight: 650 }
 #rl-title span, #model-title span { white-space: nowrap }
-#repertoire-title span { color: var(--blue) }
+#repertoire-title span, .gallery-result strong { color: var(--blue) }
+.gallery-result { margin-top: 10px; font-size: clamp(16px,1.23vw,19px); color: #dce1e7; line-height: 1.45; letter-spacing: -.012em; text-wrap: pretty }
+.gallery-result strong { font-weight: 600 }
 .concert { display: grid; grid-template-columns: minmax(0, 2.36fr) minmax(298px, 1fr); gap: clamp(26px, 3.2vw, 50px) }
 .browse { gap: 18px }
 .browse button { width: 36px; height: 44px }
@@ -329,7 +330,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .authors { justify-content: center }
   .affiliations { --mark: min(7.5vw, 30px); margin-top: 10px; justify-content: center }
   .actions :is(a,button) { min-height: 40px; padding: 0 12px; gap: 6px }
-  nav a[href="#world-model"] { display: none }
+  header nav a[href="#world-model"] { display: none }
   .actions { justify-content: center; gap: 9px }
   .resources { gap: 7px; margin-top: 9px }
   .resources :is(a, button) { padding: 7px 10px; font-size: 13px; gap: 5px }
@@ -347,6 +348,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .section-head { margin-bottom: 22px }
   .circle { width: 40px; height: 40px }
   .concert { display: block }
+  .gallery-result { margin: 0 0 20px }
   .program { height: 388px; margin-top: 10px }
   .index-heading h3 { font-size: 18px }
   .playlist button { grid-template-columns: 34px minmax(0,1fr) }
@@ -384,10 +386,42 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .resources svg { width: 14px }
 }
 
+#world-model { padding-bottom: clamp(38px, 4vw, 72px) }
 #overview, #world-model { padding-top: clamp(32px, 3.5vw, 54px) }
 #overview-title span, #model-title span { color: var(--blue); scroll-margin-top: 40px }
-#overview a { color: var(--blue); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: #b0d9ff66; text-underline-offset: .18em }
-#overview a:hover, #overview a:focus-visible { color: var(--paper); text-decoration-color: currentColor }
+.method-links {
+  justify-content: center;
+  gap: clamp(10px, 1.2vw, 18px);
+  margin-top: clamp(20px, 2vw, 30px);
+}
+.method-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: .75em;
+  min-height: 44px;
+  padding: 10px 1.2em;
+  border: 1px solid #ffffff30;
+  border-radius: 99px;
+  background: #ffffff09;
+  font-size: clamp(14px, 1.1vw, 17px);
+  font-weight: 500;
+  letter-spacing: -.015em;
+  text-shadow: none;
+}
+.method-links span { color: var(--blue); font-size: .85em; font-variant-numeric: tabular-nums }
+.method-links svg { width: 1em; height: 1em; color: var(--blue); transform: rotate(90deg) }
+.method-links a:is(:hover, :focus-visible) { border-color: var(--blue); background: #b0d9ff14 }
+@media (min-width: 901px) and (max-width: 1050px) {
+  .method-links a { padding-inline: .8em; gap: .5em; font-size: 13px }
+}
+@media (max-width: 900px) {
+  .method-links { display: grid; grid-template-columns: min(100%, 370px); gap: 8px }
+  .method-links a { padding-inline: 1em; gap: .65em }
+  .method-links svg { margin-left: auto }
+}
+@media (max-width: 360px) {
+  .method-links a { font-size: 13px; padding-inline: .8em; gap: .5em }
+}
 .research-intro { max-width: none }
 .research-intro p {
   margin-top: .65em;

@@ -46,8 +46,8 @@
       <header class="wrap">
         <a class="brand" href="#performance"><img src="assets/favicon.svg" alt="">DexPiano</a>
         <nav aria-label="Project">
-          <a href="#world-model">World Model</a>
           <a href="#gallery">Gallery</a>
+          <a href="#world-model">World Model</a>
           <a href="#learning">Real-World RL</a>
           <a href="#retargeting">Retargeting</a>
         </nav>
@@ -125,44 +125,20 @@
     <section class="wrap" id="overview" aria-labelledby="overview-title">
       <div class="section-intro research-intro">
         <h2 id="overview-title">How do we scale dexterous piano playing to the <span>real&nbsp;world?</span></h2>
-        <p>A pianist doesn’t relearn the instrument for every piece and never stops improving through practice. <strong>DexPiano brings both abilities to a 56&#8209;DoF bimanual robot.</strong> A single generalist policy plays a diverse repertoire ranging from Chopin’s <em>Winter Wind</em> to contemporary pop music. Across nine pieces on hardware, DexPiano achieves <strong>81.1% mean Micro-F1</strong>, improving to <strong>88.9% after just five rounds of real-world practice</strong> per piece.</p>
-        <p>Recent breakthroughs such as SuperMimic have demonstrated the remarkable efficiency of policy learning through differentiable world models. In contact-rich manipulation, however, the very gradients that make this approach so effective can become unreliable. Small variations in motion near contact can produce drastically different physical outcomes, making accurate dynamics prediction particularly difficult.</p>
-        <p><strong>Learning from real-world interactions poses an even greater challenge.</strong> The precise object states and interaction geometry that facilitate world-model learning in simulation are often inaccessible on hardware.</p>
-        <p>DexPiano addresses these challenges through <a href="#world-model">physics-informed world modeling</a> and <a href="#learning">adaptive real-world RL</a>, enabling policy learning to scale in simulation and continue on physical hardware. To train a generalist policy across a diverse repertoire, we use <a href="#retargeting">contact-preserving retargeting from human videos</a> to acquire structured motion priors.</p>
+        <p>A pianist doesn’t relearn the instrument for every piece and never stops improving through practice. <strong>DexPiano brings both abilities to a 56&#8209;DoF bimanual robot.</strong> A single generalist policy plays a diverse repertoire ranging from Chopin’s <em>Winter Wind</em> to contemporary pop music. Across 9 pieces on hardware, DexPiano achieves <strong>81.1% mean Micro-F1</strong>, improving to <strong>88.9% within 5 rounds of real-world practice</strong> per piece.</p>
+        <p>SuperMimic showed how efficiently policies can learn through differentiable world models, yet the gradients that guide learning can become unreliable near contact. <strong>Learning on hardware is harder still</strong> because the robot often lacks access to the precise object states and physical parameters available in simulation.</p>
       </div>
-    </section>
-
-    <section class="wrap" id="world-model" aria-labelledby="model-title">
-      <div class="section-intro research-intro">
-        <h2 id="model-title"><span id="abstract">Physics-Informed</span> Differentiable World Model</h2>
-        <p><strong>Contact-rich tasks do not necessarily provide dense interaction supervision.</strong> On an 88-key piano, only a handful of keys are active at any instant. A few millimeters of fingertip displacement can make the difference between a perfect keystroke and complete silence, yet an untouched key and one pressed just short of activation produce identical binary MIDI feedback.</p>
-        <p class="model-insight"><strong>Our key insight is that known robot kinematics provide a differentiable link between continuous robot motion and discrete interaction feedback.</strong> By embedding analytical forward kinematics (FK) into the world model, we explicitly separate known kinematics from unknown interaction dynamics.</p>
-      </div>
-      <div class="model-copy">
-        <div>
-          <h3>Forward <span>Shared Interaction Geometry</span></h3>
-          <p>FK maps predicted joint states to 3D hand positions in the piano frame. A shared per-key decoder predicts activations across hand poses and all 88 keys.</p>
-        </div>
-        <div>
-          <h3>Backward <span>Discrete-to-Continuous Supervision</span></h3>
-          <p>Gradients from the key activation loss flow through the FK Jacobian to the robot-state predictor, allowing binary MIDI feedback to supervise continuous robot dynamics.</p>
-        </div>
-        <div>
-          <h3>Real-World RL <span>Learning from Physical Interactions</span></h3>
-          <p>We adapt the world model using proprioception and MIDI without measuring key positions or velocities. We then optimize the policy via BPTT through the updated model.</p>
-        </div>
-      </div>
-      <p class="model-try"><strong>Try it yourself.</strong> Even with a single finger and eight keys, learning contact dynamics from sparse interactions is surprisingly difficult. Drag the <strong>Wrist</strong> slider to test forward prediction, or switch to <strong>Backward</strong> to explore how gradients guide motion correction.</p>
-      <iframe id="hand-demo" src="fk/index.html" loading="lazy" title="One-finger simulation of key prediction and motion correction with and without forward kinematics"></iframe>
-      <p class="model-result">In simulation, removing FK from world-model learning and policy optimization reduces mean training Micro-F1 from <strong>93.1%</strong> to <strong>43.2%</strong>.</p>
+      <nav class="method-links" aria-label="Three pillars of DexPiano">
+        <a href="#world-model"><span aria-hidden="true">01</span>Physics-Informed World Model<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#learning"><span aria-hidden="true">02</span>Adaptive Real-World RL<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="#retargeting"><span aria-hidden="true">03</span>Contact-Preserving Retargeting<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </nav>
     </section>
 
     <section id="performances" aria-labelledby="repertoire-title">
       <div class="wrap section-head" id="gallery">
         <div class="section-intro">
           <h2 id="repertoire-title"><span>Generalist</span> piano playing on hardware</h2>
-          <p class="section-motivation">Training a separate expert for every piece becomes increasingly expensive as the repertoire grows. Can we learn to play diverse pieces with a single policy?</p>
-          <p class="section-insight">Different pieces require different movements, yet they share the same underlying <strong>interaction&nbsp;dynamics.</strong> By exploiting this shared structure, DexPiano directly trains a generalist policy across diverse pieces without per-piece expert training&nbsp;or&nbsp;distillation.</p>
         </div>
       </div>
       <div class="concert wrap">
@@ -189,6 +165,7 @@
             <button type="button" id="continuous" role="switch" aria-checked="true" aria-label="Autoplay next">Autoplay next</button>
           </div>
           <p id="sustain-note" aria-live="polite"></p>
+          <p class="gallery-result">Across the <strong>31 excerpts</strong> shown here, DexPiano achieves <strong>86.9% mean Micro-F1</strong> on hardware, averaging <strong>82.5%</strong> on the 5 excerpts from pieces unseen during pretraining.</p>
         </div>
         <div class="program">
           <div class="index-heading">
@@ -207,6 +184,31 @@
           <p id="empty" role="status" hidden>No matching pieces</p>
         </div>
       </div>
+    </section>
+
+    <section class="wrap" id="world-model" aria-labelledby="model-title">
+      <div class="section-intro research-intro">
+        <h2 id="model-title"><span id="abstract">Physics-Informed</span> Differentiable World Model</h2>
+        <p>On an 88-key piano, a few millimeters of fingertip displacement can make the difference between a perfect keystroke and complete silence. Yet among 88 keys, only a handful are active at any instant—an untouched key and one pressed just short of activation produce identical binary MIDI feedback. <strong>Contact-rich tasks do not necessarily provide dense interaction supervision</strong>: without explicit geometric structure, naive world models easily mispredict which key fires and produce misleading gradients.</p>
+        <p class="model-insight"><strong>Our key insight is that known robot kinematics provide a differentiable link between continuous robot motion and discrete interaction feedback.</strong> By embedding analytical forward kinematics (FK) into the world model, we explicitly separate known kinematics from unknown interaction dynamics, grounding sparse contact events in continuous 3D geometry.</p>
+      </div>
+      <div class="model-copy">
+        <div>
+          <h3>Forward <span>Shared Interaction Geometry</span></h3>
+          <p>FK maps predicted joint states to 3D hand positions in the piano frame. A shared per-key decoder predicts activations across hand poses and all 88 keys.</p>
+        </div>
+        <div>
+          <h3>Backward <span>Discrete-to-Continuous Supervision</span></h3>
+          <p>Gradients from the key activation loss flow through the FK Jacobian to the robot-state predictor, allowing binary MIDI feedback to supervise continuous robot dynamics.</p>
+        </div>
+        <div>
+          <h3>Real-World RL <span>Learning from Physical Interactions</span></h3>
+          <p>We adapt the world model using proprioception and MIDI without measuring key positions or velocities. We then optimize the policy via BPTT through the updated model.</p>
+        </div>
+      </div>
+      <p class="model-try"><strong>Try it yourself.</strong> Even with a single finger and eight keys, learning contact dynamics from sparse interactions is surprisingly difficult. Drag the <strong>Wrist</strong> slider to test forward prediction, or switch to <strong>Backward</strong> to explore how gradients guide motion correction.</p>
+      <iframe id="hand-demo" src="fk/index.html" loading="lazy" title="One-finger simulation of key prediction and motion correction with and without forward kinematics"></iframe>
+      <p class="model-result">In simulation, removing FK from world-model learning and policy optimization reduces mean training Micro-F1 from <strong>93.1%</strong> to <strong>43.2%</strong>.</p>
     </section>
 
     <section id="learning" aria-labelledby="rl-title">
