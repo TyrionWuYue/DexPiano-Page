@@ -57,15 +57,10 @@ aside{grid-area:data;min-height:0;min-width:0;border-left:1px solid var(--line);
 #insp-badge{color:var(--muted);font-weight:450;font-size:12px}
 #wm-canvas{width:100%;flex:1;min-height:0;display:block}
 #demo-note{grid-area:note;display:grid;grid-template-columns:1fr 1fr;gap:17px 4%;border-top:1px solid var(--line);padding:18px 22px 21px;font-size:clamp(14px,1.18vw,16px);line-height:1.52;color:#c1c8d2}
-#demo-note>p{grid-column:1/-1}
 #demo-note strong,#demo-note h3{color:var(--paper);font-weight:600}
 #demo-note h3{font-size:1.08em;line-height:1.35;margin:0 0 6px;text-wrap:balance}
 #demo-note h3 span:first-child{color:var(--blue);margin-right:.6em}
 #demo-note p{margin:0;text-wrap:pretty}
-#demo-note section{display:flex;flex-direction:column}
-#demo-note .try{margin-top:auto;padding-top:.65em;color:#b6bcc4;font-style:italic}
-#demo-note .blue{color:var(--blue)}
-#demo-note .red{color:var(--coral)}
 body{overflow-y:auto}
 .shell{min-height:calc(420px + var(--note-height,0px))}
 #err{display:none;position:absolute;inset:0;place-content:center;background:var(--bg);z-index:10}
@@ -220,16 +215,13 @@ body{overflow-y:auto}
   </div>
  </div>
  <div id="demo-note">
-  <p><strong>A toy example.</strong> We build a simplified system with <strong>1 finger, 8 keys, and 3 DoF</strong> and train two predictors on the same <strong>16 or 120 simulated touches</strong> (a much easier task than learning from sparse interactions in our real-world 88-key, 56-DoF system). With FK, a shared MLP predicts key activation from fingertip geometry. Without FK, an MLP predicts it directly from joint states.</p>
   <section>
-   <h3><span>Forward</span> Why learn what we can already compute?</h3>
-   <p>Without FK, the network must learn complex kinematic relationships from sparse interactions. FK provides these relationships analytically, enabling <strong>more accurate imagined rollouts</strong>.</p>
-   <p class="try">Try pressing <span class="blue">F5 (blue)</span> and rotating the wrist. Can both models still predict the correct key? <span class="red">Red</span> indicates a wrong prediction.</p>
+   <h3><span>Forward</span> Same key, different poses</h3>
+   <p>Choose <strong>16 touches</strong> and select <strong>F5</strong>. Drag <strong>Wrist</strong> from 0° to +14°. The fingertip stays on F5. Switch between <strong>Without FK</strong> and <strong>With FK</strong>. Does the prediction change?</p>
   </section>
   <section>
-   <h3><span>Backward</span> What can a wrong note teach us?</h3>
-   <p>A tiny error in predicted hand motion can produce an entirely different note. Differentiable FK allows gradients from key prediction errors to flow back to the robot-state prediction head, <strong>turning binary MIDI feedback into additional supervision for robot dynamics</strong>.</p>
-   <p class="try">Select a target key <span class="blue">(blue)</span> and watch the hand correct a wrong press <span class="red">(red)</span>. Compare the gradient signals with and without FK.</p>
+   <h3><span>Backward</span> Correct a wrong note</h3>
+   <p>Switch to <strong>Backward</strong> and select <strong>G5</strong>. The finger starts on F5. Toggle <strong>With FK</strong> and <strong>Without FK</strong> to compare how the gradients guide the finger toward the target.</p>
   </section>
  </div>
  <div id="err" role="alert"></div>

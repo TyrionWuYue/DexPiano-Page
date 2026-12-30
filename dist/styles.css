@@ -384,18 +384,35 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .resources svg { width: 14px }
 }
 
-#world-model { padding-top: clamp(32px, 3.5vw, 54px) }
-#model-title span { color: var(--blue); scroll-margin-top: 40px }
-.model-copy { display: grid; grid-template-columns: 1fr 1fr; gap: 4%; margin: clamp(28px, 2.5vw, 40px) 0 24px }
-.model-copy h3 { font-size: clamp(17px,1.4vw,21px); font-weight: 550; text-wrap: balance }
-.model-copy h3 span { color: var(--blue); font-size: .85em; letter-spacing: -.01em }
-.model-copy h3 span::before { content: "·"; color: var(--muted); padding-inline: .35em .5em }
-.model-copy p { font-size: clamp(15px,1.08vw,17px); line-height: 1.53; margin-top: 7px; color: #c1c8d2; text-wrap: pretty }
+#overview, #world-model { padding-top: clamp(32px, 3.5vw, 54px) }
+#overview-title span, #model-title span { color: var(--blue); scroll-margin-top: 40px }
+#overview a { color: var(--blue); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: #b0d9ff66; text-underline-offset: .18em }
+#overview a:hover, #overview a:focus-visible { color: var(--paper); text-decoration-color: currentColor }
+.research-intro { max-width: none }
+.research-intro p {
+  margin-top: .65em;
+  font-size: clamp(16px,1.4vw,20px);
+  line-height: 1.45;
+  letter-spacing: -.012em;
+  color: #dce1e7;
+  text-align: justify;
+  text-wrap: pretty;
+}
+.research-intro h2 + p { margin-top: 1em }
+.research-intro strong, #world-model strong { color: var(--paper); font-weight: 600 }
+.model-result { margin-top: 1em; font-size: clamp(16px,1.4vw,20px); line-height: 1.45; letter-spacing: -.012em; text-wrap: pretty; color: #dce1e7 }
+#world-model .model-result strong, #world-model .model-insight strong, #world-model .model-try strong:first-child { color: var(--blue) }
+.model-copy { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3%; margin: clamp(22px,2vw,30px) 0 }
+.model-copy h3 { font-size: clamp(18px,1.4vw,21px); font-weight: 600 }
+.model-copy h3 span { display: block; margin-top: 4px; color: var(--blue); font-size: clamp(14px,1.1vw,17px); letter-spacing: -.01em; font-weight: 500 }
+.model-copy p { font-size: clamp(15px,1.08vw,17px); line-height: 1.5; margin-top: 7px; color: #c1c8d2; text-wrap: pretty }
+.model-try { color: #dce1e7; margin-bottom: 14px; font-size: clamp(16px,1.22vw,18px); line-height: 1.45; text-wrap: pretty }
 #hand-demo {
   display: block; width: 100%; height: calc(clamp(435px, min(51vw, 70vh) - 95px, 605px) + var(--fk-note-height, 95px));
   border: 0; border-radius: 17px; background: var(--bg); color-scheme: dark;
 }
 @media (max-width: 900px) {
+  .research-intro p { text-align: left }
   .model-copy { grid-template-columns: 1fr; gap: 14px; margin: 26px 0 18px }
   .model-copy p { margin-top: 4px; font-size: 15px }
 }
@@ -404,11 +421,6 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 }
 @media (max-width: 720px) {
   #hand-demo { margin-inline: -3vw; width: calc(100% + 6vw); height: calc(clamp(450px, 114vw - 154px, 476px) + var(--fk-note-height, 154px)); border-radius: 12px }
-  .model-copy h3 span { font-size: 14px }
-}
-@media (max-width: 360px) {
-  .model-copy h3 span { display: block; margin-top: 2px }
-  .model-copy h3 span::before { content: none }
 }
 @media (max-width: 390px) {
   .actions a { padding-inline: 6px }
@@ -578,9 +590,20 @@ body:has(#case-study[open]) { overflow:hidden }
 
 /* Human-to-robot retargeting */
 #retargeting { border-top: 1px solid var(--border); padding: clamp(32px,3.5vw,54px) 0 clamp(36px,4vw,64px) }
-#retargeting .section-intro { margin-bottom: clamp(22px,2.3vw,34px) }
-#retargeting-title { text-wrap: wrap }
-#retargeting-title span { color: var(--blue) }
+#retargeting .section-intro { max-width: none; margin-bottom: 24px }
+#retargeting-title span { color: var(--blue); white-space: nowrap }
+.retarget-copy {
+  margin: clamp(18px, 1.7vw, 26px) auto 0;
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.55;
+  letter-spacing: -.012em;
+  color: #dce1e7;
+  text-align: left;
+  text-wrap: pretty;
+}
+.retarget-copy + .retarget-copy { margin-top: .65em }
+.retarget-copy strong { color: var(--blue); font-weight: 600 }
+.mapping-pair + .retarget-copy strong { white-space: nowrap }
 .mapping-pair { position: relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
 .mapping-pair figcaption { display: flex; align-items: baseline; gap: 10px; font-size: clamp(18px,1.52vw,23px); font-weight: 550; letter-spacing: -.03em; padding-bottom: 13px }
 .mapping-pair small { font-size: 14px; font-weight: 400; letter-spacing: -.01em; color: var(--muted) }
@@ -603,6 +626,15 @@ body:has(#case-study[open]) { overflow:hidden }
 }
 @keyframes mapping-tap {
   50% { transform: translateY(-2px) scale(1.2) }
+}
+@media (min-width: 901px) {
+  #retargeting { padding-block: clamp(30px,2.7vw,42px) }
+  .retarget-copy { margin-top: clamp(14px,1.25vw,20px); line-height: 1.43; text-align: justify }
+  .retarget-copy + .retarget-copy { margin-top: .45em }
+}
+/* At full page width both introductory paragraphs fill two lines. */
+@media (min-width: 1644px) {
+  .section-intro .retarget-copy { text-wrap: balance; text-align-last: justify }
 }
 @media (min-width: 1201px) {
   .mapping-hint { position: absolute; right: 0; top: clamp(4px,.5vw,7px) }
