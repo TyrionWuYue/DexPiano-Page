@@ -93,10 +93,12 @@ sup { font-size: .63em; vertical-align: super; color: var(--blue); line-height: 
 .actions a:hover { background: #ffffff24 }
 .actions a svg { width: 18px }
 .resources { display: flex; gap: 12px; margin-top: 12px }
-.resources button {
+.resources :is(a, button) {
   opacity: 1; color: #d5dae0; font-weight: 500; font-size: 14px; gap: 7px;
   border-radius: 24px; border: 1px solid #ffffff30; padding: 8px 14px; background: #08090b88;
 }
+.resources a { display: inline-flex; align-items: center; color: var(--blue) }
+.resources a:hover, .resources a:focus-visible { background: #ffffff24; border-color: currentColor }
 .resources svg { width: 17px; height: 17px }
 .resources small { color: #a8b7c6; font-size: 12px; font-weight: 400 }
 
@@ -330,7 +332,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   nav a[href="#world-model"] { display: none }
   .actions { justify-content: center; gap: 9px }
   .resources { gap: 7px; margin-top: 9px }
-  .resources button { padding: 7px 10px; font-size: 13px; gap: 5px }
+  .resources :is(a, button) { padding: 7px 10px; font-size: 13px; gap: 5px }
   .resources small { font-size: 11px }
   .angle { bottom: auto; top: 65px; right: var(--pad); padding: 8px 11px; background: #0b0d11b8; font-size: 12px; gap: 7px }
   .transport { display: grid; grid-template-columns: auto 1fr auto auto; gap: 9px 14px; padding: 18px 0 12px }
@@ -378,7 +380,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 @media (max-width: 360px) {
   #watch svg { display: none }
   .actions :is(a,button) { padding: 0 7px; font-size: 12px }
-  .resources button { padding-inline: 6px; font-size: 12px }
+  .resources :is(a, button) { padding-inline: 6px; font-size: 12px }
   .resources svg { width: 14px }
 }
 
