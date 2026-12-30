@@ -65,17 +65,6 @@ function hardwareSession(folder, data, checkpoints, options) {
 }
 
 window.rlSessions = [
-  hardwareSession('waltz-rl', window.roundData, [0, 5, 10, 15, 20, 25, 30], {
-    id: 'minute-waltz', piece: 'Minute Waltz', duration: 30, start: 24,
-    study: { video: 'two-strikes.mp4', length: '0:18', caption: 'F3 · 65 ms release' },
-    camera: {
-      width: 1140, height: 276, fps: 60, offset: -.017, first: 21, last: 69,
-      back: 44, front: 229, blackTop: 103, halfWidth: 8,
-      whiteBack: [663, 28.4, .022], whiteFront: [672, 32.7, .028],
-      blackBack: [974, 939, 903, 850, 814, 763, 728, 693, 639, 604, 551, 518, 483, 431, 397, 347, 313, 280, 224, 189, 137],
-      blackFront: [1003, 965, 928, 872, 834, 776, 738, 701, 643, 604, 546, 510, 472, 417, 380, 325, 288, 249, 190, 152, 96],
-    },
-  }),
   hardwareSession('winter-wind-rl', window.winterWindData, [0, 1, 2, 3, 4, 5], {
     id: 'winter-wind', piece: 'Winter Wind', duration: 60, start: 38,
     study: { video: 'right-hand.mp4', length: '0:16', caption: 'Right hand · 3 notes in 0.2 s' },
@@ -85,6 +74,17 @@ window.rlSessions = [
       whiteBack: [978, 38.1, .032], whiteFront: [1004, 43.35, .046],
       blackBack: [1524, 1475, 1400, 1355, 1308, 1236, 1187, 1114, 1068, 1022, 951, 904, 835, 789, 744, 674, 626, 557, 511, 465, 396, 347, 278, 231, 186, 118, 73],
       blackFront: [1578, 1525, 1451, 1400, 1350, 1273, 1221, 1143, 1092, 1043, 968, 915, 839, 790, 741, 663, 614, 536, 488, 438, 362, 313, 237, 189, 141, 67, 17],
+    },
+  }),
+  hardwareSession('waltz-rl', window.roundData, [0, 5, 10, 15, 20, 25, 30], {
+    id: 'minute-waltz', piece: 'Minute Waltz', duration: 30, start: 24,
+    study: { video: 'two-strikes.mp4', length: '0:18', caption: 'F3 · 65 ms release' },
+    camera: {
+      width: 1140, height: 276, fps: 60, offset: -.017, first: 21, last: 69,
+      back: 44, front: 229, blackTop: 103, halfWidth: 8,
+      whiteBack: [663, 28.4, .022], whiteFront: [672, 32.7, .028],
+      blackBack: [974, 939, 903, 850, 814, 763, 728, 693, 639, 604, 551, 518, 483, 431, 397, 347, 313, 280, 224, 189, 137],
+      blackFront: [1003, 965, 928, 872, 834, 776, 738, 701, 643, 604, 546, 510, 472, 417, 380, 325, 288, 249, 190, 152, 96],
     },
   }),
 ];

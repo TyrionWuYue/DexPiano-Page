@@ -329,6 +329,7 @@
     film.play().catch(() => {});
   }
   $('case-link').onclick = openStudy;
+  $('practice-case').onclick = openStudy;
   dialog.querySelector('button').onclick = () => dialog.close();
   dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
   dialog.onclose = () => {
@@ -375,10 +376,12 @@
   }
   function route() {
     const hash = location.hash.slice(1);
-    const linked = sessions.find(s => hash === s.id || hash === s.id+'-case');
-    const study = hash === 'case-study' || (linked && hash.endsWith('-case'));
+    // Keep the original Case Study permalink tied to Minute Waltz.
+    const target = hash === 'case-study' ? 'minute-waltz-case' : hash;
+    const linked = sessions.find(s => target === s.id || target === s.id+'-case');
+    const study = linked && target.endsWith('-case');
     if (!study && dialog.open) dialog.close();
-    if (linked || !session || hash === 'case-study') select(linked || sessions[0]);
+    if (linked || !session) select(linked || sessions[0]);
     if (study) {
       $('rounds').scrollIntoView();
       openStudy();

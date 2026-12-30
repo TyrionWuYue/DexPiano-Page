@@ -131,23 +131,6 @@ dialog::backdrop { background: #030507f7 }
 #screen video { width: min(100vw, 93dvh); aspect-ratio: 1; display: block }
 .section-head { padding-top: calc(var(--gap)*.75); margin-bottom: 30px }
 .section-intro { max-width: 1120px; margin-inline: auto; text-align: center; text-wrap: balance }
-.section-motivation {
-  max-width: 58em;
-  margin: clamp(15px, 1.45vw, 22px) auto 0;
-  color: #bdc5d0;
-  font-size: clamp(16px, 1.25vw, 18px);
-  line-height: 1.5;
-}
-.section-insight {
-  max-width: 44em;
-  margin: clamp(12px, 1.15vw, 18px) auto 0;
-  color: #ebedf1;
-  font-size: clamp(20px, 1.7vw, 26px);
-  font-weight: 450;
-  line-height: 1.45;
-  letter-spacing: -.02em;
-}
-.section-insight strong { color: var(--blue); font-weight: 650 }
 #rl-title span, #model-title span { white-space: nowrap }
 #repertoire-title span, .gallery-result strong { color: var(--blue) }
 .gallery-result { margin-top: 10px; font-size: clamp(16px,1.23vw,19px); color: #dce1e7; line-height: 1.45; letter-spacing: -.012em; text-wrap: pretty }
@@ -465,6 +448,20 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   font-variant-numeric: tabular-nums; padding-bottom: clamp(36px,4vw,64px);
 }
 #rounds { scroll-margin-top: 40px }
+.practice-intro { margin-top: clamp(24px, 2.4vw, 38px); text-align: left }
+#practice-title { text-wrap: balance }
+.practice-intro p {
+  margin-top: .55em; font-size: clamp(16px,1.4vw,20px); line-height: 1.45;
+  letter-spacing: -.012em; color: #dce1e7; text-wrap: pretty;
+}
+.practice-intro strong { color: var(--paper); font-weight: 600 }
+#rounds #practice-case { display: inline; font-weight: 600; color: var(--blue); white-space: nowrap; text-underline-offset: .16em }
+#practice-case:is(:hover, :focus-visible) { text-decoration: underline }
+#learning math { font-family: "STIX Two Math", "Cambria Math", math; font-size: 1.12em; letter-spacing: normal }
+#learning math mover > mo { position: relative; bottom: .09em }
+#learning .fk-link { color: var(--blue); font-weight: 600; text-underline-offset: .16em }
+#learning .fk-link:is(:hover, :focus-visible) { text-decoration: underline }
+#learning .practice-gain strong:last-child { color: var(--blue) }
 #learning .wrap { border-top: 1px solid var(--border); padding-top: clamp(32px,3.5vw,54px) }
 h3 { font-size: clamp(22px,1.8vw,28px); font-weight: 600; line-height: 1.25; letter-spacing: -.03em }
 .rl-heading { text-wrap: balance }
