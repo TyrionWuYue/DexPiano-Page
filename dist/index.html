@@ -126,7 +126,8 @@
       <div class="section-intro research-intro">
         <h2 id="overview-title">How do we scale dexterous piano playing to the <span>real&nbsp;world?</span></h2>
         <p>A pianist doesn’t relearn the instrument for every piece and never stops improving through practice. <strong>DexPiano brings both abilities to a 56&#8209;DoF bimanual robot.</strong> A single generalist policy plays a diverse repertoire ranging from Chopin’s <em>Winter Wind</em> to contemporary pop music. Across 9 pieces on hardware, DexPiano achieves <strong>81.1% mean Micro-F1</strong>, improving to <strong>88.9% within 5 rounds of real-world practice</strong> per piece.</p>
-        <p>SuperMimic showed how efficiently policies can learn through differentiable world models, yet the gradients that guide learning can become unreliable near contact. <strong>Learning on hardware is harder still</strong> because the robot often lacks access to the precise object states and physical parameters available in simulation.</p>
+        <p><strong>At the heart of both capabilities is a differentiable world model.</strong> Recent breakthroughs such as SuperMimic have demonstrated the remarkable efficiency of this paradigm in training generalist policies for humanoid motion tracking. Extending it to contact-rich manipulation, however, remains challenging, as even small prediction errors near contact can produce misleading policy gradients. <strong>Learning on hardware is harder still</strong> because precise object states and physical parameters are often inaccessible.</p>
+        <p>DexPiano addresses these challenges through three complementary ideas.</p>
       </div>
       <nav class="method-links" aria-label="Three pillars of DexPiano">
         <a href="#world-model"><span aria-hidden="true">01</span>Physics-Informed World Model<svg aria-hidden="true"><use href="#arrow"/></svg></a>
@@ -208,7 +209,6 @@
       </div>
       <p class="model-try"><strong>Try it yourself.</strong> Even with a single finger and eight keys, learning contact dynamics from sparse interactions is surprisingly difficult. Drag the <strong>Wrist</strong> slider to test forward prediction, or switch to <strong>Backward</strong> to explore how gradients guide motion correction.</p>
       <iframe id="hand-demo" src="fk/index.html" loading="lazy" title="One-finger simulation of key prediction and motion correction with and without forward kinematics"></iframe>
-      <p class="model-result">In simulation, removing FK from world-model learning and policy optimization reduces mean training Micro-F1 from <strong>93.1%</strong> to <strong>43.2%</strong>.</p>
     </section>
 
     <section id="learning" aria-labelledby="rl-title">
