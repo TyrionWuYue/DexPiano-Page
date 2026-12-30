@@ -185,7 +185,7 @@
       <div class="section-intro research-intro">
         <h2 id="model-title"><span id="abstract">Physics-Informed</span> Differentiable World Model</h2>
         <p>On an 88-key piano, a few millimeters of fingertip displacement can make the difference between a perfect keystroke and complete silence. Yet only a handful of keys are active at any instant, and an untouched key and one pressed just short of activation produce identical binary MIDI feedback. <strong>Contact-rich tasks do not necessarily provide dense interaction supervision.</strong></p>
-        <p class="model-insight"><strong>Our key insight is that known robot kinematics provide a differentiable link between continuous robot motion and discrete interaction feedback.</strong> By embedding analytical forward kinematics (FK) into the world model, we explicitly separate known kinematics from unknown interaction dynamics, grounding sparse contact events in continuous 3D geometry.</p>
+        <p class="model-insight"><strong>Our key insight is that known robot kinematics provide a differentiable link between continuous robot motion and discrete interaction feedback.</strong> Analytical forward kinematics (FK) provides a geometric prior for interaction prediction and enables sparse, binary MIDI feedback to supervise continuous robot dynamics through the FK Jacobian. By eliminating the need for continuous key states, this design enables world-model adaptation directly on hardware.</p>
       </div>
       <div class="model-copy">
         <div>
