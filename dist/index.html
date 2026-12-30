@@ -34,8 +34,6 @@
     <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
     <symbol id="x" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
-    <symbol id="diagram" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/></symbol>
-    <symbol id="graph" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-6 4 3 6-8"/></symbol>
     <symbol id="paper-icon" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h6"/></symbol>
     <symbol id="code-icon" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/></symbol>
     <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="m15 10 7-4v12l-7-4"/></symbol>
@@ -91,12 +89,8 @@
               <p>This work was completed during an internship at PokeBot.</p>
             </div>
           </div>
-          <div class="actions">
+          <div class="actions" role="group" aria-label="Project resources">
             <button id="watch" class="pill"><svg><use href="#play"/></svg>Full video</button>
-            <a href="#learning"><svg><use href="#graph"/></svg>Real-World RL</a>
-            <a href="#world-model"><svg><use href="#diagram"/></svg>World Model</a>
-          </div>
-          <div class="resources" role="group" aria-label="Research resources">
             <button type="button" disabled><svg aria-hidden="true"><use href="#paper-icon"/></svg>Paper <small>Coming soon</small></button>
             <a href="https://github.com/TyrionWuYue/DexPiano" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#code-icon"/></svg>Code</a>
           </div>
@@ -190,24 +184,24 @@
     <section class="wrap" id="world-model" aria-labelledby="model-title">
       <div class="section-intro research-intro">
         <h2 id="model-title"><span id="abstract">Physics-Informed</span> Differentiable World Model</h2>
-        <p>On an 88-key piano, a few millimeters of fingertip displacement can make the difference between a perfect keystroke and complete silence. Yet among 88 keys, only a handful are active at any instant—an untouched key and one pressed just short of activation produce identical binary MIDI feedback. <strong>Contact-rich tasks do not necessarily provide dense interaction supervision</strong>: without explicit geometric structure, naive world models easily mispredict which key fires and produce misleading gradients.</p>
+        <p>On an 88-key piano, a few millimeters of fingertip displacement can make the difference between a perfect keystroke and complete silence. Yet only a handful of keys are active at any instant, and an untouched key and one pressed just short of activation produce identical binary MIDI feedback. <strong>Contact-rich tasks do not necessarily provide dense interaction supervision.</strong></p>
         <p class="model-insight"><strong>Our key insight is that known robot kinematics provide a differentiable link between continuous robot motion and discrete interaction feedback.</strong> By embedding analytical forward kinematics (FK) into the world model, we explicitly separate known kinematics from unknown interaction dynamics, grounding sparse contact events in continuous 3D geometry.</p>
       </div>
       <div class="model-copy">
         <div>
-          <h3>Forward <span>Shared Interaction Geometry</span></h3>
-          <p>FK maps predicted joint states to 3D hand positions in the piano frame. A shared per-key decoder predicts activations across hand poses and all 88 keys.</p>
+          <h3>Forward</h3>
+          <p>By incorporating known kinematic relationships, FK allows the world model to focus on learning interaction dynamics, yielding more accurate imagined rollouts for policy optimization.</p>
         </div>
         <div>
-          <h3>Backward <span>Discrete-to-Continuous Supervision</span></h3>
-          <p>Gradients from the key activation loss flow through the FK Jacobian to the robot-state predictor, allowing binary MIDI feedback to supervise continuous robot dynamics.</p>
+          <h3>Backward</h3>
+          <p>Through the FK Jacobian, sparse, binary MIDI feedback directly supervises the learning of continuous robot dynamics and provides informative gradients for motion correction.</p>
         </div>
         <div>
-          <h3>Real-World RL <span>Learning from Physical Interactions</span></h3>
-          <p>We adapt the world model using proprioception and MIDI without measuring key positions or velocities. We then optimize the policy via BPTT through the updated model.</p>
+          <h3>Real-World RL</h3>
+          <p>FK enables efficient and accurate world modeling without access to continuous key positions or velocities, allowing adaptation on hardware using proprioception and MIDI.</p>
         </div>
       </div>
-      <p class="model-try"><strong>Try it yourself.</strong> Even with a single finger and eight keys, learning contact dynamics from sparse interactions is surprisingly difficult. Drag the <strong>Wrist</strong> slider to test forward prediction, or switch to <strong>Backward</strong> to explore how gradients guide motion correction.</p>
+      <p class="model-try"><strong>Try it yourself.</strong> Select any of the <strong>8 labeled white keys (C5–C6)</strong>. Drag the <strong>Wrist</strong> slider to test predictions or switch to <strong>Backward</strong> to correct a wrong note.</p>
       <iframe id="hand-demo" src="fk/index.html" loading="lazy" title="One-finger simulation of key prediction and motion correction with and without forward kinematics"></iframe>
     </section>
 
@@ -321,8 +315,7 @@
     <section class="wrap" id="retargeting" aria-labelledby="retargeting-title">
       <div class="section-intro">
         <h2 id="retargeting-title"><span>Contact-Preserving</span> Retargeting from Human Videos</h2>
-        <p class="retarget-copy">Even with an efficient world model and real&#8209;world RL, discovering precisely timed fingerings across a diverse repertoire through unguided exploration in a 56&#8209;dimensional action space remains prohibitively expensive. The music changes, but <strong>the underlying physics of finger–key contact remains the same.</strong></p>
-        <p class="retarget-copy">Human performances provide a structured motion prior. We recover hand motion and fingering from monocular videos and transfer them to robotic hands through contact&#8209;aware retargeting and physics&#8209;based trajectory optimization, providing a strong starting point for large&#8209;scale generalist policy pretraining.</p>
+        <p class="retarget-copy">Even with an efficient world model and real&#8209;world RL, discovering precisely timed fingerings across a diverse repertoire through unguided exploration in a 56&#8209;dimensional action space remains prohibitively expensive. Yet <strong>human piano performances exhibit highly structured motion patterns shared across pieces.</strong> We recover hand motion and fingering from monocular videos and transfer them to robotic hands through contact&#8209;aware retargeting and physics&#8209;based trajectory optimization, providing a strong motion prior for large&#8209;scale generalist policy pretraining.</p>
       </div>
       <div class="mapping-pair">
         <div class="mapping-hint">

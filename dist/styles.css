@@ -86,21 +86,17 @@ sup { font-size: .63em; vertical-align: super; color: var(--blue); line-height: 
 }
 .author-notes { display: grid; gap: 2px; margin-top: 7px; font-size: clamp(12px, .94vw, 17px); color: #bfc4cc; font-style: italic; text-wrap: balance }
 
-.actions { gap: 12px }
-.actions > * { pointer-events: auto }
-.actions a { gap: 9px; font-size: 15px; font-weight: 500; border-radius: 32px; padding: 0 18px; background: #ffffff0f; border: 1px solid #ffffff38 }
-.actions :is(a,button) { min-height: 46px }
-.actions a:hover { background: #ffffff24 }
-.actions a svg { width: 18px }
-.resources { display: flex; gap: 12px; margin-top: 12px }
-.resources :is(a, button) {
-  opacity: 1; color: #d5dae0; font-weight: 500; font-size: 14px; gap: 7px;
-  border-radius: 24px; border: 1px solid #ffffff30; padding: 8px 14px; background: #08090b88;
+.actions { gap: 12px; white-space: nowrap }
+.actions :is(a, button) { min-height: 46px }
+.actions :where(a, button:disabled) {
+  gap: 8px; padding: 0 18px; border: 1px solid #ffffff38; border-radius: 32px;
+  font-size: 15px; font-weight: 500; color: #d5dae0; background: #08090b88;
 }
-.resources a { display: inline-flex; align-items: center; color: var(--blue) }
-.resources a:hover, .resources a:focus-visible { background: #ffffff24; border-color: currentColor }
-.resources svg { width: 17px; height: 17px }
-.resources small { color: #a8b7c6; font-size: 12px; font-weight: 400 }
+.actions button:disabled { opacity: 1 }
+.actions a { color: var(--blue) }
+.actions a:is(:hover, :focus-visible) { background: #ffffff24; border-color: currentColor }
+.actions svg { width: 17px; height: 17px }
+.actions small { color: #a8b7c6; font-size: 12px; font-weight: 400 }
 
 .angle {
   position: absolute; right: calc((100% - var(--page))/2); bottom: 7%;
@@ -260,7 +256,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   #authors { width: 41vw; margin: 22px 0 }
   .authors { font-size: 14px }
   h1 small { max-width: 44vw; font-size: 2.28vw }
-  .actions a, .pill { font-size: 14px }
+  .actions :is(a, button) { font-size: 14px }
   .pill { padding: 0 20px; min-height: 46px }
   .transport { padding: 20px 0 }
   #volume { min-width: 32px }
@@ -287,7 +283,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   #position { font-size: 12px; word-spacing: 0 }
   h1 { font-size: 70px }
   h1 small { font-size: 22px; max-width: 46vw }
-  .actions a { padding: 0 12px; gap: 6px }
+  .actions :is(a, button) { padding: 0 12px; gap: 6px }
   #authors { width: 43vw }
   .authors { column-gap: .7em; row-gap: 3px }
   .camera { mask-image: linear-gradient(90deg, transparent 22%, #0002 38%, #000e 60%, black 82%) }
@@ -315,9 +311,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .actions :is(a,button) { min-height: 40px; padding: 0 12px; gap: 6px }
   header nav a[href="#world-model"] { display: none }
   .actions { justify-content: center; gap: 9px }
-  .resources { gap: 7px; margin-top: 9px }
-  .resources :is(a, button) { padding: 7px 10px; font-size: 13px; gap: 5px }
-  .resources small { font-size: 11px }
+  .actions small { font-size: 11px }
   .angle { bottom: auto; top: 65px; right: var(--pad); padding: 8px 11px; background: #0b0d11b8; font-size: 12px; gap: 7px }
   .transport { display: grid; grid-template-columns: auto 1fr auto auto; gap: 9px 14px; padding: 18px 0 12px }
   .track strong { font-size: 17px }
@@ -356,17 +350,14 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   .actions { gap: 5px }
   nav { gap: 10px }
   nav a { font-size: 12px }
-  .actions a svg { display: none }
-  .actions a, .actions .pill { font-size: 13px }
-  .actions :is(a,button) { padding: 0 8px }
+  .actions svg { width: 14px; height: 14px }
+  .actions :is(a,button) { font-size: 13px; padding: 0 8px; gap: 4px }
   .transport { column-gap: 9px }
 }
 
 @media (max-width: 360px) {
-  #watch svg { display: none }
+  .actions svg { display: none }
   .actions :is(a,button) { padding: 0 7px; font-size: 12px }
-  .resources :is(a, button) { padding-inline: 6px; font-size: 12px }
-  .resources svg { width: 14px }
 }
 
 #world-model { padding-bottom: clamp(38px, 4vw, 72px) }
@@ -418,10 +409,16 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 .research-intro h2 + p { margin-top: 1em }
 .research-intro strong, #world-model strong { color: var(--paper); font-weight: 600 }
 #world-model .model-insight strong, #world-model .model-try strong:first-child { color: var(--blue) }
-.model-copy { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3%; margin: clamp(22px,2vw,30px) 0 }
+.model-copy {
+  --inset: clamp(16px,1.55vw,26px);
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
+  margin: clamp(22px,2vw,30px) 0; padding-block: var(--inset);
+  border: 1px solid var(--border); border-radius: 16px; background: #ffffff04;
+}
+.model-copy > div { padding-inline: var(--inset) }
+.model-copy > div + div { border-left: 1px solid var(--border) }
 .model-copy h3 { font-size: clamp(18px,1.4vw,21px); font-weight: 600 }
-.model-copy h3 span { display: block; margin-top: 4px; color: var(--blue); font-size: clamp(14px,1.1vw,17px); letter-spacing: -.01em; font-weight: 500 }
-.model-copy p { font-size: clamp(15px,1.08vw,17px); line-height: 1.5; margin-top: 7px; color: #c1c8d2; text-wrap: pretty }
+.model-copy p { font-size: clamp(15px,1.08vw,17px); line-height: 1.5; margin-top: 7px; color: #c1c8d2 }
 .model-try { color: #dce1e7; margin-bottom: 14px; font-size: clamp(16px,1.22vw,18px); line-height: 1.45; text-wrap: pretty }
 #hand-demo {
   display: block; width: 100%; height: calc(clamp(435px, min(51vw, 70vh) - 95px, 605px) + var(--fk-note-height, 95px));
@@ -429,7 +426,11 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 }
 @media (max-width: 900px) {
   .research-intro p { text-align: left }
-  .model-copy { grid-template-columns: 1fr; gap: 14px; margin: 26px 0 18px }
+}
+@media (max-width: 1000px) {
+  .model-copy { grid-template-columns: 1fr; margin: 20px 0 18px; padding: 0 var(--inset); border-radius: 12px }
+  .model-copy > div { padding: 14px 0 }
+  .model-copy > div + div { border-left: 0; border-top: 1px solid var(--border) }
   .model-copy p { margin-top: 4px; font-size: 15px }
 }
 @media (min-width: 721px) and (max-width: 780px) {
@@ -439,7 +440,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
   #hand-demo { margin-inline: -3vw; width: calc(100% + 6vw); height: calc(clamp(450px, 114vw - 154px, 476px) + var(--fk-note-height, 154px)); border-radius: 12px }
 }
 @media (max-width: 390px) {
-  .actions a { padding-inline: 6px }
+  .actions :is(a,button) { padding-inline: 6px }
   .actions { gap: 4px }
 }
 #learning {
@@ -688,6 +689,9 @@ body:has(#case-study[open]) { overflow:hidden }
  color:var(--paper);font-family:"DM Sans",sans-serif;width:100%;margin:30px auto 0;
  text-align:left;line-height:1.22;letter-spacing:-.02em;container-type:inline-size;
  font-variant-numeric:tabular-nums;text-wrap:wrap;
+}
+@media (min-width: 901px) {
+  #ww-demo { max-width: max(82%, 760px) }
 }
 #ww-demo *{box-sizing:border-box}
 .ww-nav{display:grid;grid-template-columns:1.09fr 1fr 1.2fr .95fr;gap:1.5cqw;margin:0 0 1.2cqw}
