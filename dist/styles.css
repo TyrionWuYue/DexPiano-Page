@@ -242,6 +242,66 @@ dialog::backdrop { background: #030507f7 }
 .meter i:nth-child(4) { height: 6px; --delay: -.12s }
 @keyframes sounding { to { transform: scaleY(.35) } }
 .single :is(.browse,#continuous) { visibility: hidden }
+#bibtex {
+  border-top: 1px solid var(--border);
+  padding-block: clamp(36px, 4.2vw, 68px);
+}
+.paper-summary { text-align: center }
+#paper-title {
+  max-width: 22em; margin-inline: auto; text-wrap: balance;
+  font-size: clamp(25px, 3.05vw, 48px); line-height: 1.15;
+}
+#paper-title span { color: var(--blue) }
+.paper-summary .authors {
+  display: block; margin: clamp(18px, 1.8vw, 28px) auto 0; max-width: 46em;
+  font-size: clamp(15px, 1.4vw, 21px); line-height: 1.8; text-wrap: balance;
+}
+.paper-summary .authors span, .paper-summary .affiliations a {
+  display: inline-block; margin-inline: .4em; white-space: nowrap;
+}
+.paper-summary .affiliations {
+  display: block; margin: 12px auto 0; color: #c1c8d2;
+  font-size: clamp(13px, 1.15vw, 17px); line-height: 1.75; text-wrap: balance;
+}
+.paper-summary .affiliations a { min-height: 0 }
+.paper-summary .affiliations sup { font-size: .7em; margin-right: .24em; color: var(--blue) }
+.paper-summary .author-notes { margin-top: 10px; color: var(--muted); font-size: clamp(13px, 1vw, 15px) }
+.paper-summary .actions { justify-content: center; gap: 14px; margin-top: 26px }
+.paper-summary .actions > :is(button, a) {
+  display: grid; grid-template-columns: minmax(0, 1fr) 3em minmax(0, 1fr); place-items: center;
+  flex: 0 1 154px; min-height: 50px; padding: 0 16px; gap: 4px;
+  border: 1px solid #acd6ff85; border-radius: 999px;
+  font-size: 17px; font-weight: 600; letter-spacing: -.015em;
+  color: var(--blue); background: #b0d9ff07;
+}
+.paper-summary .actions svg { display: block; width: 19px; height: 19px }
+.paper-summary .actions > :first-child { background: var(--blue); color: #0b1824; border-color: var(--blue) }
+.paper-summary .actions small { color: #314d66; font-size: 12px; font-weight: 500; letter-spacing: 0 }
+.paper-summary .actions a::after { content: "↗" / ""; font-size: .95em; line-height: 1 }
+.paper-summary .actions a:is(:hover, :focus-visible) { background: #b0d9ff24; border-color: var(--blue) }
+.paper-summary .actions a:first-child:is(:hover, :focus-visible) { background: white; border-color: white }
+@media (max-width: 500px) {
+  .paper-summary .actions { gap: 10px }
+  .paper-summary .actions > :is(button, a) { flex-basis: 144px; min-height: 45px; padding: 0 9px; font-size: 15px }
+  .paper-summary .actions svg { width: 17px; height: 17px }
+}
+.bib-panel {
+  max-width: 960px; margin: clamp(26px, 3vw, 44px) auto 0;
+  padding: clamp(18px, 2vw, 30px);
+  border: 1px solid var(--border); border-radius: 16px; background: #ffffff06;
+}
+.bib-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px }
+#bibtex-title { font-size: clamp(18px, 1.45vw, 22px); line-height: 1.25; font-weight: 600; letter-spacing: -.025em }
+.bib-panel p { font-size: clamp(15px, 1.15vw, 17px); color: #c1c8d2; text-wrap: pretty }
+#bibtex-entry {
+  margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #dce1e7;
+  font: 400 clamp(13px, 1vw, 15px)/1.65 ui-monospace, Menlo, Consolas, monospace;
+}
+#bibtex-entry:empty, #bibtex-entry:not(:empty) + p { display: none }
+#bib-copy { border: 1px solid var(--border); border-radius: 24px; min-height: 38px; padding: 0 15px; gap: 7px; font-size: 14px }
+#bib-copy svg { width: 16px; height: 16px }
+#bib-copy:is(:hover, :focus-visible) { background: #b0d9ff14; border-color: var(--blue) }
+
 footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 14px }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth }

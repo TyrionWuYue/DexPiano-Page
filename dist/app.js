@@ -166,6 +166,19 @@
     }
     play(feature);
   }
+  // Keep the paper section in sync with the author order, affiliations and links above.
+  const summary = document.querySelector('.paper-summary');
+  const byline = document.querySelector('#authors .authors').cloneNode(true);
+  const affiliations = document.querySelector('#authors .affiliations').cloneNode(true);
+  for (const logo of affiliations.querySelectorAll('img')) logo.replaceWith(logo.alt);
+  const notes = document.querySelector('#authors .author-notes').cloneNode(true);
+  const resources = document.querySelector('.intro .actions').cloneNode(true);
+  resources.querySelector('#watch').remove();
+  resources.querySelector('use[href="#code-icon"]').setAttribute('href', '#github-icon');
+  const paperStatus = resources.querySelector('button:disabled small');
+  if (paperStatus) paperStatus.textContent = 'Soon';
+  summary.append(byline, affiliations, notes, resources);
+
   $('watch').onclick = () => expand(true);
   $('enlarge').onclick = () => expand(false);
   feature.onclick = () => { if (!theater.open) toggle(); };
@@ -552,4 +565,25 @@
     if (Math.abs(dx) > Math.max(50, Math.abs(dy) * 2)) select(adjacent(-Math.sign(dx)));
   });
   auto.observe(gallery);
+})();
+
+(() => {
+  const entry = document.getElementById('bibtex-entry');
+  const text = entry.textContent.trim();
+  if (!text) return;
+  const copy = document.getElementById('bib-copy');
+  const label = copy.querySelector('span');
+  let reset;
+  copy.hidden = false;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      label.textContent = 'Copied';
+    } catch {
+      window.getSelection().selectAllChildren(entry);
+      label.textContent = 'Copy manually';
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => { label.textContent = 'Copy'; }, 2400);
+  };
 })();
