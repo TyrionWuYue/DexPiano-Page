@@ -63,36 +63,37 @@ const playbackBuffer = (() => {
       if (visible.get(feature) >= 0.55) play(feature);
     }
   }
-  // A paused background video may still be downloading after an anchor jump.
-  // Show the first decoded frame while the explainer builds a small buffer.
+  // A play() call may dismiss the browser poster well before a frame is painted.
   const intro = $('round-loop');
-  let introTimer;
-  function cancelIntroStart() {
-    clearTimeout(introTimer);
-    intro.removeEventListener('progress', checkIntro);
+  const playIntro = $('play-intro');
+  const heroCover = camera.querySelector('.cover');
+  for (const [video, cover] of [[feature, heroCover], [intro, $('ww-demo').querySelector('.cover')]]) {
+    const reveal = () => { cover.hidden = true; };
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+    else video.addEventListener('loadeddata', reveal, { once: true });
+    video.addEventListener('error', () => { cover.hidden = false; });
   }
-  function playIntro() {
-    cancelIntroStart();
-    if (visible.get(intro) >= .55 && !theater.open && !$('case-study').open) play(intro);
-  }
-  function checkIntro() {
-    if (bufferedAhead(intro) >= 2.25) playIntro();
-  }
+  feature.addEventListener('error', () => {
+    if (feature.getAttribute('src') === feature.dataset.full) return;
+    feature.src = feature.dataset.full;
+    if (motion.matches && (visible.get(feature) >= .55 || theater.open)) play(feature);
+  });
   function startIntro() {
-    if (!mayPrefetch()) return playIntro();
-    intro.preload = 'auto';
-    cancelIntroStart();
-    intro.addEventListener('progress', checkIntro);
-    // Some browsers only download metadata before play().
-    introTimer = setTimeout(playIntro, 3000);
-    checkIntro();
+    playIntro.hidden = true;
+    intro.play().catch(error => {
+      if (error.name === 'NotAllowedError') playIntro.hidden = false;
+    });
   }
+  playIntro.hidden = motion.matches;
+  playIntro.onclick = startIntro;
+  intro.addEventListener('pause', () => {
+    if (!motion.matches) playIntro.hidden = false;
+  });
   const auto = new IntersectionObserver(entries => {
     if (theater.open) return;
     for (const entry of entries) {
       const target = entry.target === camera ? feature : entry.target === gallery ? clip : entry.target;
       visible.set(target, entry.intersectionRatio);
-      if (target === intro && entry.intersectionRatio < .55) cancelIntroStart();
       if (entry.intersectionRatio === 0) {
         target.pause();
         if (target === clip) clearStandby();
@@ -100,10 +101,10 @@ const playbackBuffer = (() => {
     }
     if (!motion.matches) return;
     // Scrolling back to the explainer hands playback back from the comparison.
-    const introVisible = entries.some(e => e.target === $('round-loop') && e.intersectionRatio >= .55);
+    const introVisible = entries.some(e => e.target === intro && e.intersectionRatio >= .35);
     if (videos.some(v => !v.paused && !(introVisible && v.closest('#comparison')))) return;
     for (const [video, ratio] of visible) {
-      if (ratio < 0.55 || video.ended || pausedByUser.has(video)) continue;
+      if (ratio < (video === intro ? .35 : .55) || video.ended || pausedByUser.has(video)) continue;
       if (video === feature && attemptSound) {
         startFeature();
         break;
@@ -114,13 +115,12 @@ const playbackBuffer = (() => {
         break;
       }
     }
-  }, {threshold: [0, 0.55]});
+  }, {threshold: [0, .35, .55]});
 
   for (const video of videos) {
     video.addEventListener('volumechange', () => claimSound(video));
     video.addEventListener('play', () => {
       if (video === standby) return;
-      cancelIntroStart();
       claimSound(video);
       pausedByUser.delete(video);
       // The two muted hardware views are one synchronized player.
@@ -197,13 +197,15 @@ const playbackBuffer = (() => {
     $('angle').setAttribute('aria-label', $('angle').title);
   };
 
-  // Use the same element in the dialog to preserve the buffered film.
+  // Expand retains playback position. Full video explicitly requests the master.
   function expand(restart) {
+    feature.poster = heroCover.src;
     $('screen').append(feature);
     theater.showModal();
     feature.controls = true;
     feature.loop = false;
     if (restart) {
+      if (feature.getAttribute('src') !== feature.dataset.full) feature.src = feature.dataset.full;
       feature.currentTime = 0;
       feature.muted = false;
     }
@@ -264,15 +266,40 @@ const playbackBuffer = (() => {
     observer.observe(element);
   }
   const demo = $('hand-demo');
-  onApproach(demo, 460, () => { demo.src = demo.dataset.src; });
+  function loadDemo() {
+    if (demo.hasAttribute('src')) return;
+    demo.addEventListener('load', () => {
+      const panel = demo.parentElement;
+      if (demo.contentDocument?.querySelector('#notes button')) {
+        panel.removeAttribute('aria-busy');
+      } else {
+        panel.querySelector('[role="status"]').textContent = 'Interactive demo unavailable';
+      }
+    }, { once:true });
+    demo.src = demo.dataset.src;
+  }
+  onApproach(demo, 1050, loadDemo);
   function warmIntro() {
     if (mayPrefetch()) intro.preload = 'auto';
   }
-  onApproach(intro, 950, warmIntro);
-  for (const link of document.querySelectorAll('a[href="#learning"]')) {
+  onApproach(intro, 1150, () => {
+    // Let the sandbox finish before a speculative video download competes with it.
+    // A direct link or scrolling the animation into view always plays immediately.
+    const fk = demo.getBoundingClientRect();
+    if (fk.top < innerHeight && fk.bottom > 0 && demo.parentElement.hasAttribute('aria-busy') &&
+        intro.getBoundingClientRect().top >= innerHeight) {
+      loadDemo();
+      demo.addEventListener('load', () => {
+        const bounds = intro.getBoundingClientRect();
+        if (bounds.bottom > 0 && bounds.top < innerHeight + 1150) warmIntro();
+      }, { once:true });
+    } else warmIntro();
+  });
+  for (const link of document.querySelectorAll('a[href="#learning"],a[href="#world-model"]')) {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      warmIntro();
+      if (link.hash === '#world-model') loadDemo();
+      else warmIntro();
       // Jump directly, so passing over the gallery doesn't start a second stream.
       document.documentElement.style.scrollBehavior = 'auto';
       requestAnimationFrame(() => document.documentElement.style.removeProperty('scroll-behavior'));
@@ -601,9 +628,9 @@ const playbackBuffer = (() => {
     if (!swap.querySelector('img').hasAttribute('src')) {
       clip.poster = swap.querySelector('img').src = list[index].poster;
     }
-    if (mayPrefetch() && feature.paused && clip.readyState === 0) clip.preload = 'auto';
+    if (mayPrefetch() && feature.paused && clip.readyState === 0 && gallery.getBoundingClientRect().top < innerHeight + 160) clip.preload = 'auto';
   }
-  onApproach(gallery, 160, warmGallery);
+  onApproach(gallery, 650, warmGallery);
   document.querySelector('nav a[href="#gallery"]').addEventListener('click', warmGallery);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearStandby();

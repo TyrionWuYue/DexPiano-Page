@@ -333,7 +333,7 @@
   $('rounds').addEventListener('click', () => { preferIntro = false; }, true);
   const observer = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.target === intro) preferIntro = entry.intersectionRatio >= .55;
+      if (entry.target === intro) preferIntro = entry.intersectionRatio >= .35;
       else visible = entry.intersectionRatio >= .32;
     }
     if (preferIntro) {
@@ -344,7 +344,7 @@
     if (!visible) stop();
     else if (!loaded) seek(index,session.start);
     else resume();
-  },{threshold:[0,.32,.55]});
+  },{threshold:[0,.32,.35]});
   observer.observe(intro);
   observer.observe(stage);
 

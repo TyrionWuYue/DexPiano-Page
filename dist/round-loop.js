@@ -3,8 +3,10 @@
 // Align labels with decoded frames, including after seeks and loops.
 (()=>{
  const root=document.getElementById('ww-demo'),video=root.querySelector('video')
- // Fall back to the written explanation if the media fails.
- video.addEventListener('error', () => {root.hidden=true})
+ // Keep the opening frame and expose the written explanation on failure.
+ function failed(){root.dataset.failed='';document.getElementById('play-intro').hidden=true}
+ video.addEventListener('error',failed)
+ video.querySelector('source:last-child').addEventListener('error',failed)
  const get=s=>root.querySelector('.ww-'+s)
  const lock='<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>'
  const update='<path d="M3 16l6-6 4 4 8-9m-6 0h6v6"/>'

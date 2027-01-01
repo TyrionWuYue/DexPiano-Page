@@ -23,7 +23,10 @@ const page = pageSource
 if (!scripts.length || !page.includes('<style>') || !page.includes('</body>')) {
   throw new Error('Expected a stylesheet, deferred scripts and a closing body tag');
 }
+// Send the opening frames with the document, even on a cold media cache.
+const withCovers = page.replace(/assets\/preview\/(?:minute-waltz|loop|loop-mobile)\.webp/g, path =>
+  'data:image/webp;base64,' + readFileSync(new URL('../dist/' + path, import.meta.url)).toString('base64'));
 const revision = process.env.GITHUB_SHA || 'local';
-process.stdout.write(page
+process.stdout.write(withCovers
   .replace('</head>', () => '<meta name="revision" content="' + revision + '">\n</head>')
   .replace('</body>', () => scripts.join('\n') + '\n</body>'));
