@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://tyrionwuyue.github.io/DexPiano-Page/assets/minute-waltz.jpg">
   <title>DexPiano — Scaling Human-Like Dexterous Piano Playing with Adaptive Real-World RL</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/dm-sans.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script defer src="assets/waltz-rl/metrics.js"></script>
   <script defer src="assets/winter-wind-rl/metrics.js"></script>
@@ -54,8 +54,21 @@
       </header>
       <div class="stage">
         <div class="camera">
-          <video id="feature" preload="none" src="assets/preview/minute-waltz.mp4" data-full="assets/minute-waltz.mp4" playsinline loop controls aria-label="DexPiano playing Chopin’s Minute Waltz"></video>
-          <img class="cover" width="800" height="800" src="assets/preview/minute-waltz.webp" fetchpriority="high" alt="">
+          <video id="feature" preload="none" data-dual="assets/preview/minute-waltz.mp4" data-full="assets/minute-waltz.mp4" playsinline loop controls aria-label="DexPiano playing Chopin’s Minute Waltz">
+            <source media="(max-width:760px)" src="assets/preview/close-small.mp4" type="video/mp4">
+            <source src="assets/preview/close.mp4" type="video/mp4">
+          </video>
+          <script>
+            // Start the visible player while the rest of the document is still arriving.
+            if (!location.hash || location.hash === '#performance') {
+              const connection = navigator.connection;
+              if (!document.hidden && !connection?.saveData && !/2g/.test(connection?.effectiveType) &&
+                  matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+                document.getElementById('feature').preload = 'auto';
+              }
+            }
+          </script>
+          <img class="cover" width="800" height="394" src="assets/preview/close.webp" fetchpriority="high" alt="">
         </div>
         <div class="wrap intro">
           <h1 id="title">Dex<span>Piano</span><small>Scaling Human-Like Dexterous Piano Playing with Adaptive Real-World RL</small></h1>
@@ -75,16 +88,16 @@
             </p>
             <div class="affiliations" role="group" aria-label="Author affiliations">
               <a href="https://www.tsinghua.edu.cn/en/" target="_blank" rel="noopener" title="Tsinghua University">
-                <sup>1</sup><img src="assets/institutions/tsinghua.png" alt="Tsinghua University">
+                <sup>1</sup><img fetchpriority="low" src="assets/institutions/tsinghua.png" alt="Tsinghua University">
               </a>
               <a href="https://www.sii.edu.cn/" target="_blank" rel="noopener" title="Shanghai Innovation Institute">
-                <sup>2</sup><img class="sii-mark" src="assets/institutions/sii.svg" alt="Shanghai Innovation Institute">
+                <sup>2</sup><img fetchpriority="low" class="sii-mark" src="assets/institutions/sii.svg" alt="Shanghai Innovation Institute">
               </a>
               <a href="https://www.tongji.edu.cn/" target="_blank" rel="noopener" title="Tongji University">
-                <sup>3</sup><img src="assets/institutions/tongji.svg" alt="Tongji University">
+                <sup>3</sup><img fetchpriority="low" src="assets/institutions/tongji.svg" alt="Tongji University">
               </a>
               <a class="pokebot" href="https://pokebot.com/" target="_blank" rel="noopener" title="PokeBot">
-                <sup>4</sup><img src="assets/institutions/pokebot.png" alt="PokeBot">
+                <sup>4</sup><img fetchpriority="low" src="assets/institutions/pokebot.png" alt="PokeBot">
               </a>
             </div>
             <div class="author-notes">
@@ -207,8 +220,8 @@
       <p class="model-try"><strong>Try it yourself.</strong> Select any of the <strong>8 labeled white keys (C5–C6)</strong>. Drag the <strong>Wrist</strong> slider to test predictions or switch to <strong>Backward</strong> to correct a wrong note.</p>
       <div class="sandbox" aria-busy="true">
         <picture>
-          <source media="(max-width:760px)" srcset="assets/preview/fk-mobile.webp">
-          <img class="cover" src="assets/preview/fk-desktop.webp" loading="lazy" fetchpriority="low" alt="">
+          <source media="(max-width:760px)" data-srcset="assets/preview/fk-mobile.webp">
+          <img class="cover" data-src="assets/preview/fk-desktop.webp" fetchpriority="low" alt="">
         </picture>
         <iframe id="hand-demo" data-src="fk/index.html" loading="lazy" title="One-finger simulation of key prediction and motion correction with and without forward kinematics"></iframe>
         <span role="status">Loading interactive demo…</span>
@@ -233,8 +246,8 @@
             </div>
             <div class="ww-picture">
               <video id="round-loop" playsinline muted loop disablepictureinpicture preload="none" aria-label="We adapt the two-stage training procedure of Rapid Motor Adaptation (RMA, Kumar et al., 2021). In the first simulation stage, an encoder compresses the piano pose, motor settings and contact properties into a shared latent vector z. Both networks use z. The Actor sets joint targets. The world model predicts the next state of the robot and piano, including joint motion and key activation. In the second stage, only the Adaptation Module trains. It learns to match the encoder’s z from the last 50 steps of commands, joint motion and MIDI. In the first closed-loop performance on hardware, each new estimate guides the Actor’s next action. We average 3,600 estimates over 60 seconds and keep this latent vector fixed for both networks. In Winter Wind, the robot misses E5 in round zero, but the initial model predicts a press with over 99 percent probability. The world model learns to predict the miss from recorded commands. The updated world model is frozen. Starting from a measured state, it imagines 16 steps. The blue path tracks the predicted thumb. The gold path traces the E5 error back through that same imagined rollout to guide the Actor update. The two paths start together. At 100 milliseconds before the target note, the predicted thumb in round five (blue) is already lower than in round zero (coral). Replaying recorded actions in the updated model gives a predicted E5 probability of 10 percent for round zero and 88 percent for round five. Round five plays E5 on hardware.">
-                <source media="(max-width:760px)" src="assets/preview/loop-mobile.mp4" type="video/mp4">
-                <source media="(min-width:761px)" src="assets/preview/loop.mp4" type="video/mp4">
+                <source media="(max-width:760px)" src="assets/preview/rl-small.mp4" type="video/mp4">
+                <source media="(min-width:761px)" src="assets/preview/rl-wide.mp4" type="video/mp4">
                 <source media="(max-width:760px)" src="assets/winter-wind-rl/loop-mobile.mp4?content=52cd622e2ee9" type="video/mp4">
                 <source src="assets/winter-wind-rl/loop.mp4?content=10f5ea393e44" type="video/mp4">
               </video>

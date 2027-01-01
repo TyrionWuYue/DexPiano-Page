@@ -75,8 +75,10 @@
       pixels = pen.getImageData(0,0,strip.width,strip.height).data;
       if (loaded && !pending) draw(base.currentTime, true);
     };
-    strip.src = session.lights;
+    // Fetch the overlay on approach, before the two recordings start decoding.
+    const lights = session.lights;
     return frame => {
+      if (!strip.src && (near || frame >= 0)) strip.src = lights;
       for (const {ctx} of contexts) ctx.clearRect(0,0,width,height);
       if (!pixels || frame < 0) return;
       // Each recording has its own MIDI comparison, including Round 0.
@@ -342,8 +344,11 @@
       return;
     }
     if (!visible) stop();
-    else if (!loaded) seek(index,session.start);
-    else resume();
+    else {
+      showPosters();
+      if (!loaded) seek(index,session.start);
+      else resume();
+    }
   },{threshold:[0,.32,.35]});
   observer.observe(intro);
   observer.observe(stage);
@@ -353,17 +358,20 @@
   function warmPair() {
     if (!near || loaded || !mayPrefetch() || dialog.open) return;
     const remaining = (intro.duration || Infinity) - intro.currentTime;
-    if ((preferIntro || !intro.paused) && bufferedAhead(intro) < Math.min(12, remaining - .1)) return;
+    if ((preferIntro || !intro.paused) && bufferedAhead(intro) < Math.min(20, remaining - .1)) return;
     seek(index,session.start,true);
   }
   new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting;
     if (near) {
-      showPosters();
       // Let both visibility observers decide which player owns this frame first.
-      requestAnimationFrame(warmPair);
+      requestAnimationFrame(() => {
+        if (!preferIntro || intro.readyState >= 3) showPosters();
+        warmPair();
+      });
     }
   }, {rootMargin:'0px 0px 680px 0px'}).observe(stage);
+  intro.addEventListener('canplay', () => { if (near) showPosters(); }, { once: true });
   intro.addEventListener('progress', warmPair);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stop(); film.pause(); }
@@ -391,6 +399,7 @@
   document.addEventListener('keydown',e => { if (e.key === 'Escape') help.open = false; });
 
   function showPosters() {
+    if (film.getAttribute('poster') === session.study.poster) return;
     for (const v of pair) v.poster = session.poster;
     document.querySelector('.thumbnail').style.backgroundImage = 'url('+session.study.poster+')';
     film.poster = session.study.poster;

@@ -67,17 +67,51 @@ const playbackBuffer = (() => {
   const intro = $('round-loop');
   const playIntro = $('play-intro');
   const heroCover = camera.querySelector('.cover');
-  for (const [video, cover] of [[feature, heroCover], [intro, $('ww-demo').querySelector('.cover')]]) {
+  function revealOnFrame(video, cover) {
     const reveal = () => { cover.hidden = true; };
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
     else video.addEventListener('loadeddata', reveal, { once: true });
-    video.addEventListener('error', () => { cover.hidden = false; });
   }
-  feature.addEventListener('error', () => {
-    if (feature.getAttribute('src') === feature.dataset.full) return;
-    feature.src = feature.dataset.full;
+  const introCover = $('ww-demo').querySelector('.cover');
+  revealOnFrame(intro, introCover);
+  revealOnFrame(feature, heroCover);
+  intro.addEventListener('error', () => { introCover.hidden = false; });
+
+  // Only fetch the stacked views on request. Keep the timestamp and audio settings.
+  function useDual(src, time) {
+    if (feature.getAttribute('src') === src) return;
+    // Keep the current close-up visible while the other angle is loading.
+    if (!theater.open && !feature.classList.contains('dual') && feature.readyState >= 2 && !feature.error) {
+      const freeze = document.createElement('canvas');
+      freeze.width = feature.videoWidth;
+      freeze.height = feature.videoHeight;
+      freeze.getContext('2d').drawImage(feature, 0, 0);
+      freeze.className = 'cover';
+      camera.append(freeze);
+      const release = () => {
+        freeze.remove();
+        feature.removeEventListener('error', release);
+      };
+      feature.addEventListener('loadeddata', release, { once: true });
+      feature.addEventListener('error', release, { once: true });
+    }
+    feature.preload = 'auto';
+    feature.classList.add('dual');
+    feature.src = src;
+    feature.currentTime = time;
+  }
+  function recoverFeature() {
+    const { dual, full } = feature.dataset;
+    const current = feature.getAttribute('src');
+    if (current === full) {
+      heroCover.hidden = false;
+      return;
+    }
+    useDual(current === dual ? full : dual, feature.currentTime);
     if (motion.matches && (visible.get(feature) >= .55 || theater.open)) play(feature);
-  });
+  }
+  feature.addEventListener('error', recoverFeature);
+  feature.querySelector('source:last-child').addEventListener('error', recoverFeature);
   function startIntro() {
     playIntro.hidden = true;
     intro.play().catch(error => {
@@ -100,9 +134,13 @@ const playbackBuffer = (() => {
       }
     }
     if (!motion.matches) return;
-    // Scrolling back to the explainer hands playback back from the comparison.
+    // The explainer takes priority when it and the comparison share a screen.
     const introVisible = entries.some(e => e.target === intro && e.intersectionRatio >= .35);
-    if (videos.some(v => !v.paused && !(introVisible && v.closest('#comparison')))) return;
+    if (introVisible && intro.paused && !document.hidden) {
+      startIntro();
+      return;
+    }
+    if (videos.some(v => !v.paused)) return;
     for (const [video, ratio] of visible) {
       if (ratio < (video === intro ? .35 : .55) || video.ended || pausedByUser.has(video)) continue;
       if (video === feature && attemptSound) {
@@ -192,6 +230,11 @@ const playbackBuffer = (() => {
   };
   $('angle').onclick = () => {
     const front = camera.classList.toggle('front');
+    if (front && !feature.classList.contains('dual')) {
+      const resume = !feature.paused;
+      useDual(feature.dataset.dual, feature.currentTime);
+      if (resume) play(feature);
+    }
     $('angle').title = front ? 'Switch to close-up' : 'Switch to front view';
     $('angle').querySelector('span').textContent = $('angle').title;
     $('angle').setAttribute('aria-label', $('angle').title);
@@ -199,13 +242,15 @@ const playbackBuffer = (() => {
 
   // Expand retains playback position. Full video explicitly requests the master.
   function expand(restart) {
-    feature.poster = heroCover.src;
+    feature.poster = 'assets/preview/minute-waltz.webp';
     $('screen').append(feature);
     theater.showModal();
     feature.controls = true;
     feature.loop = false;
+    if (!feature.classList.contains('dual') || restart) {
+      useDual(restart ? feature.dataset.full : feature.dataset.dual, restart ? 0 : feature.currentTime);
+    }
     if (restart) {
-      if (feature.getAttribute('src') !== feature.dataset.full) feature.src = feature.dataset.full;
       feature.currentTime = 0;
       feature.muted = false;
     }
@@ -268,6 +313,11 @@ const playbackBuffer = (() => {
   const demo = $('hand-demo');
   function loadDemo() {
     if (demo.hasAttribute('src')) return;
+    const poster = demo.parentElement.querySelector('picture');
+    const mobile = poster.querySelector('source');
+    const image = poster.querySelector('img');
+    mobile.srcset = mobile.dataset.srcset;
+    image.src = image.dataset.src;
     demo.addEventListener('load', () => {
       const panel = demo.parentElement;
       if (demo.contentDocument?.querySelector('#notes button')) {
@@ -280,26 +330,26 @@ const playbackBuffer = (() => {
   }
   onApproach(demo, 1050, loadDemo);
   function warmIntro() {
-    if (mayPrefetch()) intro.preload = 'auto';
+    if (!mayPrefetch()) return;
+    feature.removeEventListener('timeupdate', afterOpening);
+    intro.preload = 'auto';
   }
-  onApproach(intro, 1150, () => {
-    // Let the sandbox finish before a speculative video download competes with it.
-    // A direct link or scrolling the animation into view always plays immediately.
-    const fk = demo.getBoundingClientRect();
-    if (fk.top < innerHeight && fk.bottom > 0 && demo.parentElement.hasAttribute('aria-busy') &&
-        intro.getBoundingClientRect().top >= innerHeight) {
-      loadDemo();
-      demo.addEventListener('load', () => {
-        const bounds = intro.getBoundingClientRect();
-        if (bounds.bottom > 0 && bounds.top < innerHeight + 1150) warmIntro();
-      }, { once:true });
-    } else warmIntro();
-  });
+  // Prime the real player, so the decoded frames are reused on arrival.
+  // Protect the opening performance first. Deep links skip that queue.
+  function afterOpening() {
+    if (feature.currentTime >= 2 && bufferedAhead(feature) >= 6) warmIntro();
+  }
+  if (!location.hash || location.hash === '#performance') {
+    feature.addEventListener('timeupdate', afterOpening);
+  }
+  if (location.hash === '#learning' || location.hash === '#world-model') warmIntro();
+  onApproach($('world-model'), 420, warmIntro);
+  onApproach(intro, 1400, warmIntro);
   for (const link of document.querySelectorAll('a[href="#learning"],a[href="#world-model"]')) {
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      warmIntro();
       if (link.hash === '#world-model') loadDemo();
-      else warmIntro();
       // Jump directly, so passing over the gallery doesn't start a second stream.
       document.documentElement.style.scrollBehavior = 'auto';
       requestAnimationFrame(() => document.documentElement.style.removeProperty('scroll-behavior'));
@@ -630,7 +680,7 @@ const playbackBuffer = (() => {
     }
     if (mayPrefetch() && feature.paused && clip.readyState === 0 && gallery.getBoundingClientRect().top < innerHeight + 160) clip.preload = 'auto';
   }
-  onApproach(gallery, 650, warmGallery);
+  onApproach(gallery, 320, warmGallery);
   document.querySelector('nav a[href="#gallery"]').addEventListener('click', warmGallery);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearStandby();
