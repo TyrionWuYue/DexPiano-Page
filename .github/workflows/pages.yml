@@ -51,7 +51,7 @@ jobs:
             assert(segments.every(row => row.length === rounds.length));
             assert(rounds.every(r => Number.isFinite(r.f1)));
             const study = session.study ? [session.study.video, session.study.poster] : [];
-            for (const path of [session.poster, ...session.videos, ...study]) {
+            for (const path of [session.poster, ...session.videos, ...session.opening.videos, ...session.opening.posters, ...study]) {
               assert(require('node:fs').statSync(path).size > 0, path);
             }
           }

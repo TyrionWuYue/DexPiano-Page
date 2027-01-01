@@ -16,6 +16,10 @@
     (digits ? Math.abs(x).toFixed(digits) + ' pp' : Math.abs(x));
   const score = ([t, p, m]) => 200 * t / (2 * t + p + m);
   let session, index, passage, hover, activeCell, overlay, previousFrame;
+  // The opening clips run from the highlighted passage to the end of the take.
+  // Heatmap cells, MIDI frames and all public times stay on the original clock.
+  let clipStart = 0, targetTime = 0;
+  const failedOpenings = new Set();
   let visible = false, loaded = false, pending = false, generation = 0;
   let autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -73,7 +77,7 @@
       const pen = atlas.getContext('2d');
       pen.drawImage(strip,0,0);
       pixels = pen.getImageData(0,0,strip.width,strip.height).data;
-      if (loaded && !pending) draw(base.currentTime, true);
+      if (loaded && !pending) draw(clipStart + base.currentTime, true);
     };
     // Fetch the overlay on approach, before the two recordings start decoding.
     const lights = session.lights;
@@ -247,7 +251,7 @@
   function settle(force=false) {
     if (!pending || !loaded || !ready()) return;
     if (!force && autoplay && pair.some(v =>
-      bufferedAhead(v) < Math.min(1.2, v.duration - v.currentTime - .05))) {
+      bufferedAhead(v) < Math.min(clipStart ? .55 : 1.2, v.duration - v.currentTime - .05))) {
       bufferTimer ??= setTimeout(() => {
         bufferTimer = undefined;
         settle(true);
@@ -258,7 +262,8 @@
     bufferTimer = undefined;
     pending = false;
     stage.removeAttribute('aria-busy');
-    draw(base.currentTime,true);
+    if (near) showStudyPoster();
+    draw(clipStart + base.currentTime,true);
     resume();
   }
   function seek(i,time, prefetch=false) {
@@ -274,13 +279,23 @@
     selectPassage(Math.min(session.metrics.segments.length-1,Math.floor(time/session.passageSeconds)));
     report();
     cursor.style.left = time*100/session.duration+'%';
+    targetTime = time;
     if (!visible && !loaded && !prefetch) return;
     loaded = true;
-    for (const [v,src] of [[base,session.videos[0]],[trial,session.videos[i]]]) {
+    const opening = i === session.videos.length - 1 && time >= session.start && !failedOpenings.has(session);
+    clipStart = opening ? session.opening.origin : 0;
+    const sources = opening ? session.opening.videos : [session.videos[0],session.videos[i]];
+    const localTime = Math.max(0, time - clipStart);
+    pair.forEach((v,n) => {
       v.preload = 'auto';
-      if (v.getAttribute('src') !== src || v.error) v.src = src;
-      v.currentTime = time;
-    }
+      if (!opening) v.removeAttribute('poster');
+      if (v.getAttribute('src') !== sources[n] || v.error) {
+        v.src = sources[n];
+        if (localTime) v.currentTime = localTime;
+      } else {
+        v.currentTime = localTime;
+      }
+    });
     controls();
     settle();
   }
@@ -295,21 +310,30 @@
     v.onseeked = v.onloadeddata = v.oncanplay = v.onprogress = () => settle();
     v.onwaiting = () => {
       if (pending || !autoplay || v.paused || v.readyState >= 3 || v.ended) return;
+      targetTime = clipStart + base.currentTime;
       pending = true;
       stop();
       settle();
     };
     v.onerror = () => {
+      if (!v.error) return;
+      if (clipStart) {
+        failedOpenings.add(session);
+        const time = pending ? targetTime : clipStart + base.currentTime;
+        seek(index, time, true);
+        return;
+      }
       stop();
       pending = autoplay = false;
+      showStudyPoster();
       stage.removeAttribute('aria-busy');
       controls();
     };
   }
   function tick(_,metadata) {
     if (!pending && !base.paused && ready()) {
-      const time = base.currentTime;
-      const drift = trial.currentTime - time;
+      const time = clipStart + base.currentTime;
+      const drift = trial.currentTime - base.currentTime;
       if (Math.abs(drift) > .15 && time < session.duration - .2) {
         seek(index,time);
       } else {
@@ -317,7 +341,7 @@
         const rate = drift > .04 ? .96 : drift < -.04 ? 1.04 :
           Math.abs(drift) < .015 ? 1 : trial.playbackRate;
         if (trial.playbackRate !== rate) trial.playbackRate = rate;
-        draw(metadata?.mediaTime ?? time);
+        draw(clipStart + (metadata?.mediaTime ?? base.currentTime));
       }
     }
     if (base.requestVideoFrameCallback) base.requestVideoFrameCallback(tick);
@@ -326,7 +350,7 @@
   stage.onclick = () => {
     autoplay = stage.hasAttribute('data-paused');
     if (!autoplay) stop();
-    else if (!loaded) seek(index,session.start);
+    else if (!loaded) seek(index,targetTime);
     else if (pair.some(v => v.error)) seek(index,passage*session.passageSeconds);
     else resume();
     controls();
@@ -346,20 +370,20 @@
     if (!visible) stop();
     else {
       showPosters();
-      if (!loaded) seek(index,session.start);
+      if (!loaded) seek(index,targetTime);
       else resume();
     }
   },{threshold:[0,.32,.35]});
   observer.observe(intro);
   observer.observe(stage);
 
-  // Prime the actual players at the opening passage, never the entire playlist.
+  // Load just the two short opening clips. Protect the preceding animation first.
   let near = false;
   function warmPair() {
     if (!near || loaded || !mayPrefetch() || dialog.open) return;
     const remaining = (intro.duration || Infinity) - intro.currentTime;
-    if ((preferIntro || !intro.paused) && bufferedAhead(intro) < Math.min(20, remaining - .1)) return;
-    seek(index,session.start,true);
+    if ((preferIntro || !intro.paused) && bufferedAhead(intro) < Math.min(10, remaining - .1)) return;
+    seek(index,targetTime,true);
   }
   new IntersectionObserver(([entry]) => {
     near = entry.isIntersecting;
@@ -370,7 +394,7 @@
         warmPair();
       });
     }
-  }, {rootMargin:'0px 0px 680px 0px'}).observe(stage);
+  }, {rootMargin:'0px 0px 1050px 0px'}).observe(stage);
   intro.addEventListener('canplay', () => { if (near) showPosters(); }, { once: true });
   intro.addEventListener('progress', warmPair);
   document.addEventListener('visibilitychange', () => {
@@ -378,6 +402,7 @@
     else resume();
   });
   function openStudy() {
+    showStudyPoster();
     stop();
     if (!dialog.open) dialog.showModal();
     film.src = session.study.video;
@@ -399,15 +424,24 @@
   document.addEventListener('keydown',e => { if (e.key === 'Escape') help.open = false; });
 
   function showPosters() {
-    if (film.getAttribute('poster') === session.study.poster) return;
-    for (const v of pair) v.poster = session.poster;
-    document.querySelector('.thumbnail').style.backgroundImage = 'url('+session.study.poster+')';
-    film.poster = session.study.poster;
+    if (!mayPrefetch() || (loaded && !pending)) showStudyPoster();
+    if (!loaded || clipStart) {
+      pair.forEach((v,n) => {
+        if (v.getAttribute('poster') !== session.opening.posters[n]) v.poster = session.opening.posters[n];
+      });
+    }
+  }
+  function showStudyPoster() {
+    if (film.getAttribute('poster') !== session.study.poster) {
+      document.querySelector('.thumbnail').style.backgroundImage = 'url('+session.study.poster+')';
+      film.poster = session.study.poster;
+    }
   }
   function select(s) {
     if (session === s) return;
     stop();
     loaded = false;
+    clipStart = 0;
     session = s;
     $('rounds').dataset.piece = s.id;
     for (const button of selector.children) button.setAttribute('aria-pressed',button.id === s.id);

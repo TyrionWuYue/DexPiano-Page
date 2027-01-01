@@ -50,8 +50,15 @@ window.repertoire = [
 // Scores cover every update. Only the listed checkpoints have a camera replay.
 function hardwareSession(folder, data, checkpoints, options) {
   const root = 'assets/' + folder + '/';
+  const opening = [0,checkpoints.at(-1)].map(n =>
+    root + 'R' + String(n).padStart(2, '0') + '-start');
   return {
     ...options, checkpoints, passageSeconds: 2,
+    opening: {
+      videos: opening.map(path => path + '.mp4'),
+      posters: opening.map(path => path + '.webp'),
+      origin: options.openingPTS ?? options.start,
+    },
     videos: checkpoints.map(n => root + 'R' + String(n).padStart(2, '0') + '.mp4'),
     poster: root + 'poster.jpg',
     lights: root + 'lights.png?per-round',
@@ -78,6 +85,8 @@ window.rlSessions = [
   }),
   hardwareSession('waltz-rl', window.roundData, [0, 5, 10, 15, 20, 25, 30], {
     id: 'minute-waltz', piece: 'Minute Waltz', duration: 30, start: 24,
+    // First source frame on or after 24 s: 16 ms edit offset + frame 1438 at 59.94 fps.
+    openingPTS: .016 + 1438 * 1001 / 60000,
     study: { video: 'two-strikes.mp4', length: '0:18', caption: 'F3 · 65 ms release' },
     camera: {
       width: 1140, height: 276, fps: 60, offset: -.017, first: 21, last: 69,
