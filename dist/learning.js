@@ -2,6 +2,7 @@
 
 (() => {
   const $ = id => document.getElementById(id);
+  const { mayPrefetch, bufferedAhead } = playbackBuffer;
   const sessions = window.rlSessions;
   const stage = $('comparison'), selector = $('rl-piece'), grid = $('heatmap');
   const base = $('reference'), trial = $('trial'), pair = [base, trial];
@@ -214,7 +215,10 @@
     cursor.style.left = Math.min(100,100*time/duration)+'%';
   }
 
-  const stop = () => pair.forEach(v => v.pause());
+  const stop = () => {
+    pair.forEach(v => v.pause());
+    trial.playbackRate = 1;
+  };
   const ready = () => pair.every(v => !v.seeking && v.readyState >= 2);
   function controls() {
     const paused = preferIntro || !autoplay || (loaded && !pending && base.paused);
@@ -235,14 +239,29 @@
       controls();
     });
   }
-  function settle() {
-    if (!pending || !ready()) return;
+  // Both streams need a little runway, especially after a mid-file seek.
+  // Some mobile browsers cap preload, so never wait indefinitely for more data.
+  let bufferTimer;
+  function settle(force=false) {
+    if (!pending || !loaded || !ready()) return;
+    if (!force && autoplay && pair.some(v =>
+      bufferedAhead(v) < Math.min(1.2, v.duration - v.currentTime - .05))) {
+      bufferTimer ??= setTimeout(() => {
+        bufferTimer = undefined;
+        settle(true);
+      }, 1400);
+      return;
+    }
+    clearTimeout(bufferTimer);
+    bufferTimer = undefined;
     pending = false;
     stage.removeAttribute('aria-busy');
     draw(base.currentTime,true);
     resume();
   }
-  function seek(i,time) {
+  function seek(i,time, prefetch=false) {
+    clearTimeout(bufferTimer);
+    bufferTimer = undefined;
     generation++;
     stop();
     pending = true;
@@ -253,7 +272,7 @@
     selectPassage(Math.min(session.metrics.segments.length-1,Math.floor(time/session.passageSeconds)));
     report();
     cursor.style.left = time*100/session.duration+'%';
-    if (!visible && !loaded) return;
+    if (!visible && !loaded && !prefetch) return;
     loaded = true;
     for (const [v,src] of [[base,session.videos[0]],[trial,session.videos[i]]]) {
       v.preload = 'auto';
@@ -271,11 +290,12 @@
   for (const v of pair) {
     v.onended = advance;
     v.onplay = v.onpause = controls;
-    v.onseeked = v.onloadeddata = v.oncanplay = settle;
+    v.onseeked = v.onloadeddata = v.oncanplay = v.onprogress = () => settle();
     v.onwaiting = () => {
-      if (pending || !autoplay || v.readyState >= 2 || v.ended) return;
+      if (pending || !autoplay || v.paused || v.readyState >= 3 || v.ended) return;
       pending = true;
       stop();
+      settle();
     };
     v.onerror = () => {
       stop();
@@ -287,8 +307,16 @@
   function tick(_,metadata) {
     if (!pending && !base.paused && ready()) {
       const time = base.currentTime;
-      if (Math.abs(trial.currentTime-time)>.05 && time<session.duration-.15) seek(index,time);
-      else draw(metadata?.mediaTime ?? time);
+      const drift = trial.currentTime - time;
+      if (Math.abs(drift) > .15 && time < session.duration - .2) {
+        seek(index,time);
+      } else {
+        // Ease out small clock differences without discarding decoded frames.
+        const rate = drift > .04 ? .96 : drift < -.04 ? 1.04 :
+          Math.abs(drift) < .015 ? 1 : trial.playbackRate;
+        if (trial.playbackRate !== rate) trial.playbackRate = rate;
+        draw(metadata?.mediaTime ?? time);
+      }
     }
     if (base.requestVideoFrameCallback) base.requestVideoFrameCallback(tick);
     else requestAnimationFrame(tick);
@@ -319,6 +347,24 @@
   },{threshold:[0,.32,.55]});
   observer.observe(intro);
   observer.observe(stage);
+
+  // Prime the actual players at the opening passage, never the entire playlist.
+  let near = false;
+  function warmPair() {
+    if (!near || loaded || !mayPrefetch() || dialog.open) return;
+    const remaining = (intro.duration || Infinity) - intro.currentTime;
+    if ((preferIntro || !intro.paused) && bufferedAhead(intro) < Math.min(12, remaining - .1)) return;
+    seek(index,session.start,true);
+  }
+  new IntersectionObserver(([entry]) => {
+    near = entry.isIntersecting;
+    if (near) {
+      showPosters();
+      // Let both visibility observers decide which player owns this frame first.
+      requestAnimationFrame(warmPair);
+    }
+  }, {rootMargin:'0px 0px 680px 0px'}).observe(stage);
+  intro.addEventListener('progress', warmPair);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stop(); film.pause(); }
     else resume();
@@ -344,6 +390,11 @@
   document.addEventListener('click',e => { if (!help.contains(e.target)) help.open = false; });
   document.addEventListener('keydown',e => { if (e.key === 'Escape') help.open = false; });
 
+  function showPosters() {
+    for (const v of pair) v.poster = session.poster;
+    document.querySelector('.thumbnail').style.backgroundImage = 'url('+session.study.poster+')';
+    film.poster = session.study.poster;
+  }
   function select(s) {
     if (session === s) return;
     stop();
@@ -351,13 +402,11 @@
     session = s;
     $('rounds').dataset.piece = s.id;
     for (const button of selector.children) button.setAttribute('aria-pressed',button.id === s.id);
-    for (const v of pair) v.poster = s.poster;
+    if (near) showPosters();
     for (const caption of stage.querySelectorAll('small')) caption.textContent = 'Micro-F1 · '+s.duration+' s';
     $('case-piece').textContent = s.piece;
     $('case-caption').textContent = s.study.caption;
     document.querySelector('.case-label small').textContent = s.study.length;
-    document.querySelector('.thumbnail').style.backgroundImage = 'url('+s.study.poster+')';
-    film.poster = s.study.poster;
     film.setAttribute('aria-label',s.piece+' · '+s.study.caption);
     heatmap();
     overlay = keyboard(s.camera);

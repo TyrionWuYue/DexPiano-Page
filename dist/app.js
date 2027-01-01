@@ -1,5 +1,24 @@
 'use strict';
 
+// Shared by the main player and the synchronized hardware recordings.
+const playbackBuffer = (() => {
+  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+  const connection = navigator.connection;
+  const economical = () => connection?.saveData || /2g/.test(connection?.effectiveType);
+  const mayPrefetch = () => !document.hidden && !economical() && motion.matches;
+  function bufferedAhead(video) {
+    const ranges = video.buffered;
+    for (let i = 0; i < ranges.length; i++) {
+      if (ranges.start(i) <= video.currentTime && video.currentTime <= ranges.end(i)) {
+        return ranges.end(i) - video.currentTime;
+      }
+    }
+    return 0;
+  }
+
+  return { motion, connection, economical, mayPrefetch, bufferedAhead };
+})();
+
 (() => {
   const $ = id => document.getElementById(id);
   const feature = $('feature');
@@ -8,10 +27,7 @@
   let standby = clip.cloneNode(false);
   standby.removeAttribute('id');
   const gallery = document.querySelector('.gallery-player');
-  const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const connection = navigator.connection;
-  const economical = () => connection?.saveData || /2g/.test(connection?.effectiveType);
-  const mayPrefetch = () => !document.hidden && !economical() && motion.matches;
+  const { motion, connection, economical, mayPrefetch, bufferedAhead } = playbackBuffer;
   const theater = $('theater');
   const camera = document.querySelector('.camera');
   const clock = seconds => Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
@@ -47,11 +63,36 @@
       if (visible.get(feature) >= 0.55) play(feature);
     }
   }
+  // A paused background video may still be downloading after an anchor jump.
+  // Show the first decoded frame while the explainer builds a small buffer.
+  const intro = $('round-loop');
+  let introTimer;
+  function cancelIntroStart() {
+    clearTimeout(introTimer);
+    intro.removeEventListener('progress', checkIntro);
+  }
+  function playIntro() {
+    cancelIntroStart();
+    if (visible.get(intro) >= .55 && !theater.open && !$('case-study').open) play(intro);
+  }
+  function checkIntro() {
+    if (bufferedAhead(intro) >= 2.25) playIntro();
+  }
+  function startIntro() {
+    if (!mayPrefetch()) return playIntro();
+    intro.preload = 'auto';
+    cancelIntroStart();
+    intro.addEventListener('progress', checkIntro);
+    // Some browsers only download metadata before play().
+    introTimer = setTimeout(playIntro, 3000);
+    checkIntro();
+  }
   const auto = new IntersectionObserver(entries => {
     if (theater.open) return;
     for (const entry of entries) {
       const target = entry.target === camera ? feature : entry.target === gallery ? clip : entry.target;
       visible.set(target, entry.intersectionRatio);
+      if (target === intro && entry.intersectionRatio < .55) cancelIntroStart();
       if (entry.intersectionRatio === 0) {
         target.pause();
         if (target === clip) clearStandby();
@@ -68,7 +109,8 @@
         break;
       }
       if (video.muted) {
-        play(video);
+        if (video === intro) startIntro();
+        else play(video);
         break;
       }
     }
@@ -78,6 +120,7 @@
     video.addEventListener('volumechange', () => claimSound(video));
     video.addEventListener('play', () => {
       if (video === standby) return;
+      cancelIntroStart();
       claimSound(video);
       pausedByUser.delete(video);
       // The two muted hardware views are one synchronized player.
@@ -205,7 +248,36 @@
     if (mayPrefetch()) feature.preload = 'auto';
     auto.observe(camera);
   }
-  auto.observe($('round-loop'));
+  auto.observe(intro);
+
+  // Native iframe lazy loading reaches several screens ahead on fast connections.
+  // Ignore sections crossed briefly during smooth anchor navigation.
+  function onApproach(element, margin, load) {
+    let timer;
+    const observer = new IntersectionObserver(([entry]) => {
+      clearTimeout(timer);
+      if (entry.isIntersecting) timer = setTimeout(() => {
+        observer.disconnect();
+        load();
+      }, 180);
+    }, { rootMargin: '0px 0px ' + margin + 'px 0px' });
+    observer.observe(element);
+  }
+  const demo = $('hand-demo');
+  onApproach(demo, 460, () => { demo.src = demo.dataset.src; });
+  function warmIntro() {
+    if (mayPrefetch()) intro.preload = 'auto';
+  }
+  onApproach(intro, 950, warmIntro);
+  for (const link of document.querySelectorAll('a[href="#learning"]')) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      warmIntro();
+      // Jump directly, so passing over the gallery doesn't start a second stream.
+      document.documentElement.style.scrollBehavior = 'auto';
+      requestAnimationFrame(() => document.documentElement.style.removeProperty('scroll-behavior'));
+    });
+  }
   auto.observe($('mapping-video'));
 
   const list = window.repertoire;
@@ -350,16 +422,6 @@
   const next = document.querySelector('.browse .next');
   previous.onclick = () => select(adjacent(-1));
   next.onclick = () => select(adjacent(1));
-
-  function bufferedAhead(video) {
-    const ranges = video.buffered;
-    for (let i = 0; i < ranges.length; i++) {
-      if (ranges.start(i) <= video.currentTime && video.currentTime <= ranges.end(i)) {
-        return ranges.end(i) - video.currentTime;
-      }
-    }
-    return 0;
-  }
 
   let hoverTimer;
   function cancelHint() {
@@ -539,12 +601,9 @@
     if (!swap.querySelector('img').hasAttribute('src')) {
       clip.poster = swap.querySelector('img').src = list[index].poster;
     }
-    if (mayPrefetch() && clip.readyState === 0 && clip.preload === 'none' &&
-        (feature.paused || bufferedAhead(feature) >= 5)) clip.preload = 'auto';
+    if (mayPrefetch() && feature.paused && clip.readyState === 0) clip.preload = 'auto';
   }
-  new IntersectionObserver(([entry]) => {
-    if (entry.isIntersecting) warmGallery();
-  }, { rootMargin: '0px 0px ' + innerHeight + 'px 0px' }).observe(gallery);
+  onApproach(gallery, 160, warmGallery);
   document.querySelector('nav a[href="#gallery"]').addEventListener('click', warmGallery);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) clearStandby();
